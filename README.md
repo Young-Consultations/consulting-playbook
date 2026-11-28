@@ -85,7 +85,7 @@ control-plane releases plus controlled REAL redelivery pass. Activation remains
 organization-router state rather than repository-owned state;
 this target must not create a second activation switch.
 
-Upgrades to the organization control-plane release require an explicit reviewed repository change. Rollback must pin the workflow to the previous immutable known-good organization release.
+Upgrades to the organization control-plane release require an explicit reviewed repository change. V5 has no reviewed safe rollback candidate; rollback recovery denies REAL resume, and any future recovery composition requires independent verification and separate owner authorization per the organization rollback guidance (https://github.com/Young-Consultations/.github/blob/a36acc1d31b354aa293f4ad9d9610169c0fcce14/docs/releases.md#rollback).
 
 ## Target execution responsibilities
 
