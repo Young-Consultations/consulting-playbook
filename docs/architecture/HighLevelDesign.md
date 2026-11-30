@@ -62,7 +62,7 @@ Projects one canonical reasoning chain into audience-appropriate views. A reconc
 
 ### Delivery automation
 
-Consumes a control-plane-owned execution contract, revalidates source authority at the trust boundary and provides verify or bounded implement behavior. Publication uses deterministic logical identity and stops on ambiguity.
+Consumes the control-plane-owned admitted execution contract, authenticates its caller and enforces local policy without a second mutable source-approval check. Provides verify or bounded implement behavior. Publication uses deterministic logical identity and stops on ambiguity.
 
 ## Information flow
 

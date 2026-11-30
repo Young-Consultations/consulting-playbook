@@ -1,4 +1,6 @@
-# Temporary V5.6 publisher credential diagnostic
+# Temporary V5.6 publisher credential diagnostic (historical, completed)
+
+Historical procedure retained for evidence. V5.6 completed before V5.8/V5.9 and V5.12b acceptance; see [organization #77](https://github.com/Young-Consultations/.github/issues/77). This is not an instruction to rerun, remove the helper, or change credentials; any future maintenance requires separate approval.
 
 Draft operational diagnostic under organization issue #77; review and merge do
 not authorize execution. Supports FR-EXE-01/02, FR-SEC-01/02 and NFR-SEC-02/03

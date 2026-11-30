@@ -45,8 +45,7 @@ content approval, draft review, and final publication remain separate decisions.
 
 Approval of a consulting recommendation is not approval to change this repository.
 Repository-change execution requires its own portfolio authority and evidence.
-The target result SHALL link source, delivery, run, and draft PR when applicable
-and preserve human review.
+The target result SHALL link source, delivery, run, and draft PR when applicable and preserve human review. The organization receiver journals/forwards canonical evidence; portfolio-tasks owns terminal projection. The target never invents source approval or result state.
 
 ## Events and lifecycle
 
@@ -60,8 +59,7 @@ consulting-playbook SHALL NOT treat cached status as authoritative.
 Handoff submission SHALL use stable identity so retries do not create duplicate
 authoritative tasks. Validation failures SHALL identify missing/invalid fields
 without leaking protected evidence. Conflicting target, classification, decision
-authority, or duplicate identity SHALL fail closed for human resolution. An
-execution retry follows the delivery semantics in the control-plane interface.
+authority, or duplicate identity SHALL fail closed for human resolution. V5 allows only evidence-preserving reconciliation under exact admission and local policy, never automatic paid retry or terminal replay. Material change requires fresh source approval and identity.
 
 ## Versioning and ownership
 

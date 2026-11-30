@@ -8,8 +8,8 @@ External systems are authoritative only for their owned state. Anti-corruption a
 
 | Collaborator | Known | Assumed (must validate) | Unknown / decision required |
 |---|---|---|---|
-| Organization `.github` control plane | Issue #135 recovery candidate supplies exact v2 schemas, two-input dispatch, organization-owned receiver trust, complete 29-scenario fixtures, and non-recursive evidence semantics. | Canonical identities remain stable across retry. | Credentials, enablement, SLA, and incidents remain external dependencies. |
-| `portfolio-tasks` | Owner context says it owns intake, governance, priority, approval and initiation; router admission is canonical approval for this adapter. | Material edits produce a new task ID and approval. | Its implementation, permissions, and retention were not inspected. |
+| Organization `.github` control plane | Adopted V5 uses v2 schemas, exact two-input dispatch, receiver trust, 29-scenario fixture 2.3.0 and non-recursive evidence. Router owns current admission/activation. | Exact compatible identity; no terminal replay. | Protected credentials and live prerequisites are separately governed. |
+| `portfolio-tasks` | Owns intake, governance, priority, human approval, initiation and terminal projection; target consumes admitted request. | Material edits require new task ID and approval. | Source projection is separate from receiver acknowledgement. |
 | `slugger` | Owns AI Software Factory product. | None; direct interaction is not confirmed. | Whether integration exists and every contract detail. |
 | Client evidence systems | Own source evidence. | Can provide authorized access-safe references. | Systems, formats, jurisdictions, authentication, retention and availability. |
 | Identity/authority provider | Needed only for an application runtime. | Can assert principal and scoped roles. | Provider, tenancy, federation, freshness and break-glass model. |
@@ -60,14 +60,11 @@ Where messaging is selected, an envelope carries message ID, type, semantic vers
 
 The consulting workflow ends at a validated handoff proposal and acknowledgement;
 portfolio governance begins at intake. Target execution begins only after
-control-plane admission, stable portfolio approval evidence, and independent local
-authorization. It ends at one validated draft (or reuse/no-change) plus a
-correlated result, never merge. A Slugger workflow, if later approved, begins only
-at its accepted contract and remains externally owned.
+control-plane admission and independent local policy, without a mutable source-approval recheck. It ends at a validated draft/reuse or canonical rejection/failure, never merge. Empty implement output is failed/codex-runtime before validation. The receiver owns result transport; the source owns terminal projection. A Slugger workflow remains externally owned.
 
 ## Failure policy
 
-Authentication, authorization, classification or schema failures do not retry automatically. Throttling/temporary availability may use bounded exponential backoff with jitter and server guidance. Timeouts are indeterminate until reconciled. Circuit breakers isolate an unhealthy adapter while offline consulting remains usable. Payloads that could expose sensitive information are quarantined only in approved protected facilities; otherwise retain safe metadata and reject.
+Authentication, authorization, classification or schema failures do not retry automatically. Generic transient backoff does not authorize V5 paid retry or terminal replay. Reconcile possible effects without another model invocation; new REAL requires separate authorization. Circuit breakers isolate unhealthy adapters; retain safe metadata and quarantine only in approved protected facilities.
 
 ## Integration acceptance gates
 

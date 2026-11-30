@@ -38,7 +38,7 @@ Configuration contains secret references, never secret values in artifacts or so
 
 ## Dynamic change and rollback
 
-Security, authority, schema compatibility and data-handling changes require reviewed rollout and must re-evaluate affected pending operations. Do not silently reinterpret historical records; they retain policy/version provenance. Rollback selects a compatible prior configuration and preserves newer records/external effects. Changes emit sanitized audit and operational events.
+Security, authority, schema compatibility and data-handling changes require reviewed rollout and must re-evaluate affected pending operations. Historical records retain policy/version provenance. Generic configuration rollback requires a reviewed compatible configuration and preserves newer records/external effects. V5 recovery is deny-only: `no-reviewed-safe-rollback`, candidate null, `real_resume_authorized: false`, DEF-0105 accepted-risk. No predecessor is an approved execution-safe rollback; future recovery composition requires independent verification and separate owner authorization. Do not replay terminal deliveries. Changes emit sanitized audit and operational events.
 
 ## Unknown configuration decisions
 

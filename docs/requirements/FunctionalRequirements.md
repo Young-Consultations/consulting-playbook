@@ -451,8 +451,7 @@ otherwise, acceptance criteria apply to every supported engagement type.
   redelivery reuses exactly one valid managed draft; no direct push to `main` or
   automatic merge occurs. Every terminal attempt produces or durably exposes the
   organization canonical result (not a local schema) for verify success, implement
-  success, reused draft, no changes, contract/authorization/policy rejection,
-  validation/execution/publication failure, or interrupted/ambiguous execution.
+  success, reused draft, contract/authorization/policy rejection, validation/execution/publication failure, or interrupted/ambiguous execution. The shared historical no-changes vocabulary remains valid under its contract; current V5 implement empty output is `failed` / `codex-runtime` before validation.
   The result carries correlation and delivery identities, target, timestamps,
   validation evidence, safe failure details, reconciliation guidance, and PR
   metadata when applicable. Duplicate delivery/result processing creates neither

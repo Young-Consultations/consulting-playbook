@@ -118,6 +118,8 @@ deferring rich approval provenance to v3.
 by the disabled registry, unpublished immutable identities, receiver proof, and
 credentials, not by a repository-owned approval design question.
 
+**2026-11-30 status:** The original consequence describes the historical gate; V5 is published/attested and future REAL remains held.
+
 ## ADR-012 — Adopt exact dispatch and executable non-recursive target evidence
 
 **Context:** Issue #135 found that the former target exposed `workflow_call`
@@ -143,11 +145,15 @@ reproducible and paid execution is protected from orphaned state.
 The evidence is reviewable but cannot activate the target, create its adapter
 tag, prove live receiver/credentials, or publish the organization release.
 
+**2026-11-30 supersession:** The original 2.3.1 receiver reference is historical; current receiver is V5 per NextMVP. The decision and evidence identities are preserved.
+
 
 ## ADR-013 — Trusted executor and current-content worktree separation
 
 **Status:** Approved by repository owner 2026-10-17; implementation and
-release evidence pending. **Issue:** [#93](https://github.com/Young-Consultations/consulting-playbook/issues/93).
+release evidence pending at approval. **Issue:** [#93](https://github.com/Young-Consultations/consulting-playbook/issues/93).
+
+**2026-11-30 status:** DEF-0125 live-accepted in V4 (#171, run 40802447762); V5 retains this boundary.
 
 **Context:** E2E #167 ran the immutable adapter as the mutable Codex content
 base and generated stale ledger/content identifiers. A single pre-push

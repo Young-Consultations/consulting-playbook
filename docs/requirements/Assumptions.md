@@ -90,10 +90,7 @@ upgrade, and rollback. See
 
 The target evidence pins exact schema and fixture blobs at recovery candidate
 `e27b8a541afbd27b4be5606a19ffa43637ad312a`; no package API is assumed. The
-2.3.1 compatibility and receiver tags, registry bindings, and live receiver
-proof are published for this repository. Credentials and current target
-activation remain separate mutable organization-router state and are neither
-pinned nor administered by this repository.
+V5 target and receiver releases are published and attested separately from pinned fixture evidence. Protected credentials are target/receiver-specific, not router activation state. Only the router owns mutable current activation; consulting alone is enabled, and future REAL is held.
 
 ### `Young-Consultations/portfolio-tasks`
 

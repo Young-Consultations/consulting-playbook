@@ -197,16 +197,9 @@ the organization release, while current activation is separate mutable
 organization-router state. This repository neither enforces historical
 activation nor enables itself.
 
-The published 2.4.2, 2.4.5, 3.0.2 and 3.0.3 compatibility units
-remain historical evidence. The current published and attested control plane is
-`ai-sdlc-v3.1.0` at immutable
-`e9d11fc99fee73d247c93699f058ed64786bd4c0`, selecting
-`codex-adapter-v3.1.0` at immutable
-`4f15841efcba4883770b5e32c0582f733d73eb91`. The source consumer is
-migrated, and deployed Runtime Preflight 39086605325, deterministic no-cost
-SIM 39087269988 and immutable no-Codex REAL-readiness preflight
-39087311313 passed. Those establish release/configuration readiness, **not**
-current task-content workbase provenance or accepted cost-bearing REAL.
+Earlier compatibility units remain historical evidence. The published and attested V5 composition is `ai-sdlc-v5.0.0` at `3cce887fc393fa80ed8f79308ca9b9c7241ce622` and `codex-adapter-v5.0.0` at `e4328a6ddde2da6e691b8127b01863b659a5537b`. See the [accepted release record](https://github.com/Young-Consultations/.github/blob/37c84d0dbba03effc67ee5ee1819e77b5bc9e0c5/docs/releases/5.0.0.md).
+V5.12b accepted one governed REAL implementation (#178; original draft #110), the sole trusted implementation capture. Human integration #112 is separate; #110 and #178 remain open, #109 closed unmerged, #167 retired not_planned, #176 open and retired (negative eligibility only), and #171 is V4 historical negative eligibility evidence only. Future REAL is held pending fresh prerequisites, exact source approval and separate protected approval/spending authorization. Estimated implementation cost $0.05018 is not invoice proof or a future spending cap.
+Consulting alone is enabled by the router; enablement is not approval to execute.
 
 Fresh REAL #154 remains historical initial 2.4.5 live-path proof; REAL #156
 led to the result-writer GitHub App repair, and REAL #159 exposed the
@@ -236,29 +229,16 @@ earlier stale identities with zero new remote effects; quarantine owned
 post-push topic effects or mark stale drafts blocked for human review.
 GitHub moving refs cannot be made globally atomic by a single HEAD read.
 No force-push, automatic merge, automatic Codex retry or replay of terminal
-portfolio source #167. New immutable adapter and control-plane compatibility
-publication, independent security checks and fresh governed REAL acceptance
-remain required. The current implementation still couples work content to
-the pinned executor checkout; **do not treat approval, new tests, or CI alone
-as defect resolution**.
+portfolio source #167. DEF-0125 was live-accepted in V4 as recorded above; approval or offline tests alone would not establish that acceptance. V5 retains the separately attested content boundary.
 
-The GitHub App token and private key do not enter the Codex adapter environment.
-A compatible cross-release retry preserves exactly one trusted durable
-admission for the logical delivery; predecessor admission reuse is permitted
-only by immutable target-bound policy and must be accepted by the pinned
-receiver compatibility policy. Same-release exact-binding reuse remains
-unconditional. Ambiguous, malformed, conflicting, or unsupported admission
-state fails closed before target dispatch.
+After caller admission, the target mints a repository-scoped App 5100679 token from `AI_SDLC_RESULT_WRITER_PRIVATE_KEY` for portfolio-tasks Issues write and Contents write, verifies the `ai-sdlc-result-writer` App slug, trusted terminal classification, issue-comment create/delete and no-op dispatch capability. This is not a read-only probe. The report receiver separately mints a fresh token from `RESULT_WRITER_PRIVATE_KEY` mapped to that target secret, journals/forwards the receipt, and the source projects the outcome. No result credential enters Codex or the publication adapter; no `CODEX_RESULT_TOKEN` fallback.
+V5 admission reuse requires exact durable identity and immutable current-release compatibility; no predecessor admission authorizes V5 execution. Ambiguous, malformed, conflicting or unsupported admission fails closed. Terminal failure cannot be replayed.
 
 The immutable `codex-adapter-v2.4.6` tag at
 `d1bc6175afaf339d6de9b4d6bf2cf4efc1684d72` remains unused historical
 pre-release evidence. The payload contract remains `ai-sdlc-contract/v2`.
 
-Published 2.4.4 remains immutable previous-generation evidence but is not an
-execution-safe rollback for cost-bearing implementation because REAL #151
-exposed its publication-transport defect. Any rollback that may invoke Codex
-requires a separately reviewed safe release or REAL execution must remain
-disabled. Do not rewrite published release identities.
+V5 recovery is deny-only: `no-reviewed-safe-rollback`, candidate null, `real_resume_authorized: false`, DEF-0105 accepted-risk. No predecessor is an approved execution-safe rollback; future recovery composition requires independent verification and separate owner authorization. Do not replay terminal deliveries. Do not rewrite published release identities.
 
 Do not add automatic approval, merge, deployment, production operations, or
 autonomous decision-making, and do not make production-readiness claims. A draft
@@ -291,18 +271,8 @@ production evidence.
   ambiguity or stale/improper routing, and use deterministic draft-only
   publication. It must never push directly to `main`, merge automatically, or
   treat a draft as published consulting guidance.
-- Production Codex execution must use the same pinned client, pinned model, and
-  stdin login flow proven by the controlled preflight. Store login state in an
-  ephemeral `CODEX_HOME` outside the repository, remove the raw OpenAI key from
-  the executor environment, run from the repository root under
-  `workspace-write`, and before invoking Codex verify both publication
-  permission metadata and the actual authenticated Git push transport with a
-  non-mutating dry-run. The workflow must first reuse the adapter's admission
-  gate so an unauthorized or malformed dispatch cannot exercise source
-  credentials; only then may the result-delivery boundary mint and
-  capability-check the dedicated `ai-sdlc-result-writer` installation token
-  before the OpenAI credential is exposed. Result-writer
-  credentials must not cross into the Codex adapter environment.
+- Immutable executor/policy and separately attested current default-branch content are distinct (ADR-013, DEF-0125 live-accepted in V4). Before model login/execution, verify current content provenance, sandbox readiness, publication permission and authenticated push dry-run, plus protected readiness policy binding, credential continuity and 30-day freshness. No current credential health or future readiness is asserted.
+- Production login remains pinned, stdin-only and ephemeral in `CODEX_HOME`; raw OpenAI key is absent from executor environment. Codex runs from the attested content worktree under `workspace-write`. Admitted input is authenticated before result credential capability probing; result credentials remain outside the adapter.
 - On GitHub-hosted Ubuntu runners, prepare the unprivileged-user-namespace and
   AppArmor prerequisites for Codex `workspace-write` before handing secrets to
   the adapter. An implement execution without candidate changes fails before
@@ -374,27 +344,9 @@ must:
   29 organization scenarios, invoked the real adapter seam in 22, and recorded
   zero prohibited effects; immutable `codex-adapter-v2.3.1` resolved to
   `666323d3828a695f3614e6a61bae93aca0531e15`. Do not treat that historical
-  state as the current runtime. The published 2.4.5 target composition has
-  passed publication attestation, deployed Runtime Preflight, immutable REAL
-  preflight, portfolio consumer repin, and fresh governed REAL issue #154.
-  Current activation remains organization-router state, not repository-owned
-  state.
-- DEF-0064 remains open: portfolio issue #156 proved that correct target
-  redelivery semantics are insufficient when the deployed result writer cannot
-  authenticate its own durable receiver evidence. The published 3.x path now
-  binds result delivery to GitHub App `ai-sdlc-result-writer` (App ID
-  `5100679`) with pre-Codex identity/capability checks and fresh
-  post-execution token generation. Do not treat DEF-0064 as resolved until the
-  controlled REAL same-delivery test proves `duplicate-reused` before Codex
-  with no second receiver/source effect.
-- DEF-0086 remains open: after #159 reconciliation, published 3.0.2 cannot reuse
-  the preserved 3.0.1 admission on an authorized retry. The resolved
-  architecture preserves the original durable admission, requires exact
-  contract/delivery/correlation/source/target identity, applies the
-  target-bound predecessor-release allowlist only to cross-release reuse, and
-  requires target compatibility to prove that allowlist is a subset of the
-  pinned receiver's immutable compatibility policy. The 3.0.3 candidate
-  implements this rule but is not current runtime until release gates complete.
+  state as the current runtime. 2.4.5 REAL #154 is historical initial-path proof.
+  Current activation remains router-owned.
+- DEF-0064 and DEF-0086 are resolved per the preserved defect ledger; #156 exposed the receiver journal author mismatch and #159 exposed predecessor admission reuse. The 3.x App repair and exact target-bound predecessor admission rule are historical evolution, not V5 replay authority.
 - Static wrapper comments are not idempotency evidence. The exact adapter and
   harness blobs are bound by the pin and exercised by the shared oracle.
   Preflight must observe both branch existence and all pull-request state before
@@ -436,7 +388,9 @@ interface policy changes. Keep this document concise and point to canonical
 sources. Preserve historical behavior in Git history, release records, or ADRs;
 do not maintain multiple active context policies or execution contracts here.
 
-### Unreleased PR #96 review safeguards
+### Historical PR #96 review safeguards (pre-V4 acceptance)
+
+These paragraphs record candidate-era review evidence, superseded by the DEF-0125 live acceptance above and the current V5 release; they are not a pending rollout or authorization.
 
 The candidate workflow checks workflow ref/SHA and executor checkout against the
 organization registry before importing local adapter code. The registry keeps its
@@ -445,9 +399,7 @@ for that same repository and workflow path. Branch refs and short runner refs ar
 rejected even when their commit matches. It requires protected
 environment variable `CODEX_AUTHORIZED_CONTROL_PLANE_SHA` naming an independently
 approved immutable control-plane commit; missing/mismatched evidence fails closed.
-The current 3.1.0 registry cannot authorize this new candidate. No variable or
-credential policy has been configured by the candidate. Protected environment
-workflow-ref restrictions remain a deployment prerequisite.
+At that review stage the 3.1.0 registry could not authorize the candidate. Protected environment workflow-ref restrictions remain mandatory.
 
 Candidate drafts include executor/content SHA provenance. A final stale or
 unverifiable HEAD observation persists blocked evidence on the owned draft;
@@ -489,9 +441,9 @@ the same deadline. Exact-candidate, different-object and unverified observations
 all return ambiguous rejection with branch/candidate/digest/baseline evidence;
 no automatic second push, PR creation or model call follows the timeout.
 
-### PR #96 source-completion boundary (unreleased)
+### Historical PR #96 source-completion boundary
 
-The current candidate supersedes earlier implementation notes as follows:
+The candidate at that review stage superseded earlier implementation notes as follows:
 
 - Sandbox runtime/dependency mounts must resolve under system `/usr` or `/opt`
   paths, never the host home, its descendants, ancestors or symlink aliases.
@@ -514,11 +466,7 @@ The current candidate supersedes earlier implementation notes as follows:
   legacy evidence, altered refs/markers, forks, unreadable proofs and orphan refs
   require human reconciliation and cannot authorize another model invocation.
 
-Source merge requires current-head review, security evidence and exact-head CI.
-Merge does not publish a new adapter, change the control-plane/environment binding,
-enable REAL, or resolve parent DEF-0125. Those require the separate immutable
-release, compatibility, protected-environment, deployed-preflight and fresh
-new-identity acceptance sequence. Never replay terminal source #167.
+At the candidate stage, source merge required current-head review, security evidence and exact-head CI; it did not itself resolve DEF-0125. Subsequent V4 live acceptance is recorded above. No merge grants REAL authority; never replay terminal source #167.
 
 Candidate policy enumerates every nested untracked path (`--untracked-files=all`)
 and parses NUL-delimited rename records. Secret validation inspects raw final-file

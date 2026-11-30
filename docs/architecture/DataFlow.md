@@ -107,31 +107,45 @@ AI cannot write authoritative state directly. Provider prompts/responses are not
 
 ```mermaid
 flowchart TD
-  Dispatch[Canonical dispatch] --> Schema[Control-plane contract validation]
-  Schema --> Proof[Stable portfolio approval proof + target local policy]
-  Proof --> Mode{Mode}
-  Mode -- verify --> Checks[Non-mutating policy/repository checks]
-  Checks --> Result[Canonical result]
-  Mode -- implement --> Preflight[Inspect deterministic branch and all PR states]
-  Preflight --> State{Publication state}
-  State -- existing valid draft --> Reuse[Return prior PR]
-  State -- ambiguity/prior closed/orphan --> Block[Fail closed; preserve evidence]
-  State -- new --> Change[Bounded AI change]
-  Change --> Validate[Repository validation and tests]
-  Validate -- no changes --> NoChange[Canonical no-change result]
-  Validate --> Commit[Deterministic branch publication attempt]
-  Commit --> Draft[Create/requery one managed draft]
+  Dispatch[Canonical dispatch] --> Proof{Authenticated caller and admitted input}
+  Proof -- rejected --> Stop[Stop workflow; retain failure evidence]
+  Proof -- admitted --> Preflight{Source credential and trusted terminal preflight}
+  Preflight -- unsafe or non-managed terminal --> Stop
+  Preflight -- safe none or managed-draft --> Guard{Adapter admission and safety proof valid}
+  Guard -- no --> Block[Canonical adapter rejection or failure]
+  Guard -- yes --> State{Deterministic branch and PR state}
+  State -- exact valid owned draft --> Reuse[Return duplicate-reused]
+  State -- conflict or managed-draft without owned draft --> Block
+  State -- absent with none classification --> Mode{Mode}
+  Mode -- verify --> Checks[Target-nonmutating repository checks]
+  Checks --> Result[Canonical adapter outcome]
+  Mode -- implement --> Gate{Current content, sandbox, readiness and credentials}
+  Gate -- failure --> Block
+  Gate -- safe --> Change[Bounded AI change]
+  Change -- empty --> Empty[Failed codex-runtime before validation]
+  Change -- nonempty --> Validate{Repository validation and tests}
+  Validate -- failed --> Block
+  Validate -- passed --> Commit[Deterministic publication with HEAD guards]
+  Commit --> Draft[Create or reconcile one managed draft; otherwise fail closed]
   Reuse --> Result
   Block --> Result
   Draft --> Result
-  NoChange --> Result
+  Empty --> Result
+  Result --> Report{Both result and admitted source outputs nonempty}
+  Report -- no --> Stop
+  Report -- yes --> Receiver[Organization receiver journal and forward attempt]
+  Receiver -- accepted forwarding --> Source[Source-owned terminal projection]
+  Receiver -- failure or ambiguity --> Reconcile[Retain evidence; reconcile without replay]
 ```
 
 Router admission is the canonical organization approval. The target authenticates
 the admitted caller and applies local policy without a mutable label recheck; each
-material change requires a new task ID and approval. Result delivery uses the organization-owned
-transport and an idempotent result identity; a lost acknowledgement is reconciled
-without repeating the visible lifecycle transition.
+material change requires a new task ID and approval. Verify is target-nonmutating;
+source preflight and receiver effects are separately scoped. Pre-execute failures
+retain workflow evidence without inventing a receipt. A receiver attempt requires
+both nonempty execution-result and admitted source outputs; source projection is
+separate from transport acceptance. Reconcile missing or ambiguous evidence
+without repeating execution or lifecycle effects.
 
 ## Transformation rules
 

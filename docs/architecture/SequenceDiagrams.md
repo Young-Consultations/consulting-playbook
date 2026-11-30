@@ -136,58 +136,130 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
   participant C as Control Plane
+  participant W as Target Workflow
   participant T as Target Adapter
   participant V as Repository Validator
-  C->>T: Canonical versioned execution input
-  T->>T: Validate public contract API/version/target/mode
-  T->>T: Validate stable portfolio approval proof + local policy
-  alt invalid or unavailable
-    T-->>C: Canonical correlated rejection result
-  else authorized verify
-    T->>V: Safe non-mutating checks
-    V-->>T: Check result
-    T-->>C: Canonical verify result (no Codex/branch/commit/PR)
+  participant R as Organization Receiver
+  participant S as Portfolio Source
+  C->>W: Canonical versioned execution input
+  W->>W: Authenticate caller, admit input, bind source
+  alt admission or source binding fails
+    W->>W: Stop, retain workflow evidence
+  else admitted
+    W->>W: Source credential and trusted terminal preflight
+    alt unsafe or non-managed terminal receipt
+      W->>W: Stop before adapter, retain workflow evidence
+    else safe none or managed-draft classification
+      W->>T: Execute with admitted input and safety proof
+      T->>T: Revalidate admission and proof before remote discovery
+      alt invalid proof or admission
+        T-->>W: Canonical adapter rejection if available
+      else safe proof
+        T->>T: Inspect deterministic branch and all PRs
+        alt conflicting state or managed-draft proof without owned draft
+          T-->>W: Canonical rejection
+        else exact valid owned draft
+          T-->>W: duplicate-reused result
+        else absent with none classification
+          T->>V: Target-nonmutating checks
+          V-->>T: Check outcome
+          T-->>W: Canonical verify success or failure
+        end
+      end
+    end
+  end
+  alt both execution_result and admitted source_issue outputs nonempty
+    W->>R: Attempt canonical result delivery
+    R->>R: Authenticate, journal and forward
+    opt accepted forwarding
+      R->>S: Source-owned terminal projection
+    end
+  else required output absent
+    W->>W: Retain workflow evidence, no receiver invocation
   end
 ```
+
+Verify does not mutate the target repository or invoke Codex; source preflight
+and receiver effects are separately scoped. Receiver failure or missing evidence
+requires source-owned reconciliation, never execution replay.
 
 ## 7. Implement-mode publication, race and ambiguity
 
 ```mermaid
 sequenceDiagram
-  participant C as Control Plane
+  participant W as Target Workflow
   participant T as Target Adapter
   participant H as Git Host
   participant X as Bounded Executor
-  T->>T: Authenticate admitted caller + validate target policy
-  T->>H: Inspect deterministic branch + all PRs for delivery identity
-  alt one valid open managed draft
-    H-->>T: Existing draft
-    T-->>C: Reused success/result
-  else branch/marker/closed-PR ambiguity
-    H-->>T: Conflicting state
-    T-->>C: Blocked; manual recovery required
-  else new delivery
-    T->>X: Authorized bounded task
-    X-->>T: Candidate changes
-    T->>T: Validate and test; commit locally
-    T->>T: Revalidate approval freshness/revocation + target policy
-    alt approval revoked, stale, or unavailable
-      T-->>C: Rejected; no remote publication effects
-    else publication still authorized
-      T->>H: Create deterministic remote branch
-      alt another attempt wins
-        H-->>T: Create conflict
-        T->>H: Immediate requery
+  participant R as Organization Receiver
+  participant S as Portfolio Source
+  W->>W: Authenticate caller, admit input and bind source
+  alt admission or source binding fails
+    W->>W: Stop, retain workflow evidence
+  else admitted
+    W->>W: Source credential and trusted terminal preflight
+    alt unsafe or non-managed terminal receipt
+      W->>W: Stop before adapter, no remote discovery or model call
+    else safe none or managed-draft classification
+      W->>T: Execute with admitted input and safety proof
+      T->>T: Revalidate admission and proof before remote discovery
+      alt invalid proof or admission
+        T-->>W: Canonical adapter rejection if available
+      else safe proof
+        T->>H: Inspect deterministic branch and all PRs
+        alt conflicting state or managed-draft proof without owned draft
+          T-->>W: Canonical rejection, no model retry
+        else exact valid owned draft
+          T-->>W: duplicate-reused result
+        else absent with none classification
+          T->>T: Attest current content, sandbox and publisher readiness
+          alt prerequisite failure
+            T-->>W: Canonical failure before model
+          else prerequisites safe
+            T->>X: Authorized bounded task
+            X-->>T: Candidate changes
+            alt empty output
+              T-->>W: Failed codex-runtime before validation
+            else nonempty candidate
+              T->>T: Validate and test, commit locally only on success
+              alt validation or tests fail
+                T-->>W: Canonical failure before publication
+              else candidate passes
+                T->>T: Recheck current default HEAD
+                alt stale or unavailable base
+                  T-->>W: Reject before remote publication
+                else attested base current
+                  T->>H: Create-only deterministic remote branch
+                  T->>T: Recheck default HEAD after push / before PR
+                  alt stale or ambiguous partial effect
+                    T-->>W: Reject and preserve partial-effect evidence
+                  else safe to publish
+                    T->>H: Create/reconcile one managed draft only if safe
+                    H-->>T: Draft or partial/ambiguous effect
+                    T->>T: If draft created, recheck default HEAD, block stale draft
+                    T-->>W: Canonical outcome, no automatic model retry
+                  end
+                end
+              end
+            end
+          end
+        end
       end
-      T->>H: Create/requery managed draft with exact marker
-      H-->>T: Exactly one valid draft or ambiguity
-      T-->>C: Deliver/expose canonical success or ambiguous result
     end
+  end
+  alt both execution_result and admitted source_issue outputs nonempty
+    W->>R: Attempt canonical result delivery
+    R->>R: Authenticate, journal and forward
+    opt accepted forwarding
+      R->>S: Source-owned terminal projection
+    end
+  else required output absent
+    W->>W: Retain workflow evidence, no receiver invocation
   end
 ```
 
-If the executor returns no changes, the adapter emits the canonical no-change
-outcome without branch or PR creation. If result delivery acknowledgement is lost,
-the same result identity is reconciled/replayed without a second lifecycle
-transition. The organization-owned transport and lifecycle terms require external
-confirmation; these diagrams intentionally do not create local equivalents.
+Empty executor output fails with `failed` / `codex-runtime` before validation or
+publication. A lost result acknowledgement permits only evidence-preserving
+receiver reconciliation, not execution replay. The organization receiver
+journals/forwards the result; the source owns terminal projection. Missing
+outputs or receiver failures do not imply a source receipt or terminal result.
