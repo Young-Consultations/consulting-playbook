@@ -144,11 +144,11 @@ sequenceDiagram
   C->>W: Canonical versioned execution input
   W->>W: Authenticate caller, admit input, bind source
   alt admission or source binding fails
-    W->>W: Stop; retain workflow evidence
+    W->>W: Stop, retain workflow evidence
   else admitted
     W->>W: Source credential and trusted terminal preflight
     alt unsafe or non-managed terminal receipt
-      W->>W: Stop before adapter; retain workflow evidence
+      W->>W: Stop before adapter, retain workflow evidence
     else safe none or managed-draft classification
       W->>T: Execute with admitted input and safety proof
       T->>T: Revalidate admission and proof before remote discovery
@@ -175,7 +175,7 @@ sequenceDiagram
       R->>S: Source-owned terminal projection
     end
   else required output absent
-    W->>W: Retain workflow evidence; no receiver invocation
+    W->>W: Retain workflow evidence, no receiver invocation
   end
 ```
 
@@ -195,11 +195,11 @@ sequenceDiagram
   participant S as Portfolio Source
   W->>W: Authenticate caller, admit input and bind source
   alt admission or source binding fails
-    W->>W: Stop; retain workflow evidence
+    W->>W: Stop, retain workflow evidence
   else admitted
     W->>W: Source credential and trusted terminal preflight
     alt unsafe or non-managed terminal receipt
-      W->>W: Stop before adapter; no remote discovery or model call
+      W->>W: Stop before adapter, no remote discovery or model call
     else safe none or managed-draft classification
       W->>T: Execute with admitted input and safety proof
       T->>T: Revalidate admission and proof before remote discovery
@@ -208,7 +208,7 @@ sequenceDiagram
       else safe proof
         T->>H: Inspect deterministic branch and all PRs
         alt conflicting state or managed-draft proof without owned draft
-          T-->>W: Canonical rejection; no model retry
+          T-->>W: Canonical rejection, no model retry
         else exact valid owned draft
           T-->>W: duplicate-reused result
         else absent with none classification
@@ -221,7 +221,7 @@ sequenceDiagram
             alt empty output
               T-->>W: Failed codex-runtime before validation
             else nonempty candidate
-              T->>T: Validate and test; commit locally only on success
+              T->>T: Validate and test, commit locally only on success
               alt validation or tests fail
                 T-->>W: Canonical failure before publication
               else candidate passes
@@ -236,8 +236,8 @@ sequenceDiagram
                   else safe to publish
                     T->>H: Create/reconcile one managed draft only if safe
                     H-->>T: Draft or partial/ambiguous effect
-                    T->>T: If draft created, recheck default HEAD; block stale draft
-                    T-->>W: Canonical outcome; no automatic model retry
+                    T->>T: If draft created, recheck default HEAD, block stale draft
+                    T-->>W: Canonical outcome, no automatic model retry
                   end
                 end
               end
@@ -254,7 +254,7 @@ sequenceDiagram
       R->>S: Source-owned terminal projection
     end
   else required output absent
-    W->>W: Retain workflow evidence; no receiver invocation
+    W->>W: Retain workflow evidence, no receiver invocation
   end
 ```
 
