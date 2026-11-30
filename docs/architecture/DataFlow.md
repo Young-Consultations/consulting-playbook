@@ -108,30 +108,31 @@ AI cannot write authoritative state directly. Provider prompts/responses are not
 ```mermaid
 flowchart TD
   Dispatch[Canonical dispatch] --> Schema[Control-plane contract validation]
-  Schema --> Proof[Stable portfolio approval proof + target local policy]
+  Schema --> Proof[Authenticated admitted caller + target local policy]
   Proof --> Mode{Mode}
   Mode -- verify --> Checks[Non-mutating policy/repository checks]
   Checks --> Result[Canonical result]
-  Mode -- implement --> Preflight[Inspect deterministic branch and all PR states]
+  Mode -- implement --> Preflight[Trusted terminal receipt + branch and PR state]
   Preflight --> State{Publication state}
   State -- existing valid draft --> Reuse[Return prior PR]
-  State -- ambiguity/prior closed/orphan --> Block[Fail closed; preserve evidence]
-  State -- new --> Change[Bounded AI change]
-  Change --> Validate[Repository validation and tests]
-  Validate -- no changes --> NoChange[Canonical no-change result]
+  State -- ambiguity/prior terminal failure/orphan --> Block[Fail closed; preserve evidence]
+  State -- new --> Gate[Current content + sandbox + readiness + credential checks]
+  Gate --> Change[Bounded AI change]
+  Change -- empty --> Empty[Failed codex-runtime before validation]
+  Change -- nonempty --> Validate[Repository validation and tests]
   Validate --> Commit[Deterministic branch publication attempt]
   Commit --> Draft[Create/requery one managed draft]
   Reuse --> Result
   Block --> Result
   Draft --> Result
-  NoChange --> Result
+  Empty --> Result
+  Result --> Receiver[Organization receiver journal + forward]
+  Receiver --> Source[Source terminal projection]
 ```
 
 Router admission is the canonical organization approval. The target authenticates
 the admitted caller and applies local policy without a mutable label recheck; each
-material change requires a new task ID and approval. Result delivery uses the organization-owned
-transport and an idempotent result identity; a lost acknowledgement is reconciled
-without repeating the visible lifecycle transition.
+material change requires a new task ID and approval. Result delivery uses the organization-owned receiver and source-owned terminal projection; reconcile acknowledgement without repeating execution or lifecycle effects.
 
 ## Transformation rules
 

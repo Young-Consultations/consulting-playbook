@@ -101,19 +101,19 @@ Retry from Indeterminate is reconciliation-first and uses the same idempotency i
 ```mermaid
 stateDiagram-v2
   [*] --> Received
-  Received --> Rejected: contract/proof/target/local policy invalid
+  Received --> Rejected: caller/contract/target/local policy invalid
   Received --> Verified: verify mode checks complete
-  Received --> Ready: implement authorized + publication absent
+  Received --> Ready: implement admitted + safe terminal classification + publication absent + prerequisites
   Received --> Reused: exact valid managed draft exists
-  Received --> NoChanges: authorized outcome requires no change
-  Received --> Blocked: ambiguous/orphaned/closed prior state
+  Received --> Blocked: terminal failure/ambiguous/orphaned/closed prior state
   Ready --> Executing
+  Executing --> RuntimeFailed: empty output before validation
   Executing --> ValidationFailed
   Executing --> Publishing: candidate validates
   Publishing --> Published: exact managed draft confirmed
   Publishing --> Blocked: conflict cannot reconcile safely
   Verified --> [*]
-  NoChanges --> [*]
+  RuntimeFailed --> [*]
   Reused --> [*]
   Published --> [*]
   Rejected --> [*]

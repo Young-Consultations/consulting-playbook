@@ -1,6 +1,6 @@
 # Interface Architecture
 
-Release candidate note: the v5.0.0 receiver/preflight requirements below apply only to the unpublished candidate. The deployed v4.0.0 immutable path remains unchanged until separate release and readiness acceptance.
+V5.0.0 is the adopted immutable receiver/preflight composition; future REAL remains held.
 
 ## Contract rules applying to every interface
 
@@ -43,16 +43,8 @@ Human interfaces must explain consequences, distinguish required/optional/not-ap
 - **Outbound:** the canonical result only, covering every terminal outcome with
   identities, target, timestamps, validation evidence, safe failure/reconciliation
   detail, and branch/draft metadata when applicable.
-- **Compatibility and activation:** The current published and attested
-  `ai-sdlc-v3.1.0` control-plane tag resolves to
-  `e9d11fc99fee73d247c93699f058ed64786bd4c0` and selects immutable
-  `codex-adapter-v3.1.0` at
-  `4f15841efcba4883770b5e32c0582f733d73eb91`. Historical 3.0.3
-  and earlier tags remain immutable predecessor evidence. The source
-  consumer is migrated and deployed preflight/SIM/no-Codex readiness passed,
-  but issue #93's current-content implementation remains unaccepted.
-  The target does not control organization activation or modify the
-  versioned contract or receiver; no old tag is an approved unsafe rollback.
+- **Compatibility and activation:** The published and attested V5 composition is `ai-sdlc-v5.0.0` at `3cce887fc393fa80ed8f79308ca9b9c7241ce622` and `codex-adapter-v5.0.0` at `e4328a6ddde2da6e691b8127b01863b659a5537b`. See the [accepted release record](https://github.com/Young-Consultations/.github/blob/37c84d0dbba03effc67ee5ee1819e77b5bc9e0c5/docs/releases/5.0.0.md).
+  Consulting alone is enabled by router policy; activation is not execution approval. V5 recovery is deny-only: `no-reviewed-safe-rollback`, candidate null, `real_resume_authorized: false`, DEF-0105 accepted-risk. No predecessor is an approved execution-safe rollback; future recovery composition requires independent verification and separate owner authorization. Do not replay terminal deliveries.
 - **Approved dual-baseline content interface (issue #93 / ADR-013):** Before
   a paid model call, the executor SHALL independently attest release-pinned
   code and exact target default-branch content SHA, bind identity/scope/base
@@ -66,47 +58,24 @@ Human interfaces must explain consequences, distinguish required/optional/not-ap
   GitHub unrelated refs cannot be atomically frozen; retain exact partial
   effect provenance, do not claim zero transient writes, and never auto-merge
   or spend more model calls to reconcile drift.
-- **Exact candidate receiver self-pin:** The proposed v5.0.0 target workflow invokes
+- **Exact receiver self-pin:** The released V5 target invokes
   `Young-Consultations/.github/.github/workflows/codex-result-receiver.yml@ai-sdlc-v5.0.0`
-  as its immutable versioned result-consumer interface; this approved design
-  does not change its signature, authentication, or ownership.
-- **Terminal receipt boundary:** The 3.1.0 trusted source journal blocks
-  a replayed terminal failure and permits prior managed drafts only through
-  independently verified ownership. The separate content-base guard cannot
-  override this fail-closed authorization.
-- **Validation:** authenticate the dispatch caller and validate the exact
-  immutable input schema, target, task type, executor/mode, branch policy, and
-  transport concurrency before minting or exercising the result-writer
-  credential; then validate result-writer source binding, GitHub App slug,
-  issue-comment create/delete
-  capability, no-op repository-dispatch capability, publication permission
-  metadata, and a non-mutating authenticated Git push transport probe before
-  cost-bearing Codex execution.
-- **Published terminal-delivery gate (#111):** The 3.1.0 trusted receiver
-  journal is a pre-execution safety boundary separate from target branch
-  ownership. A trusted terminal failure blocks duplicate Codex execution,
-  while a managed-draft receipt permits only independently verified owned
-  draft reuse. Missing or invalid journal classification fails closed.
-  This existing safeguard does not prove current task-content freshness.
-- **Retries/idempotency:** router retries retain logical delivery identity;
-  concurrency is optimization only. Preflight observes branch and pull-request
-  state independently before Codex; disagreement is ambiguous and fail-closed.
-  Results are correlated and safe to re-consume.
-- **Ownership:** `Young-Consultations/.github` owns contract and routing; this repository owns local acceptance and publication policy.
+  as its immutable organization-owned result interface.
+- **Terminal receipt boundary:** V5 trusted source journal blocks terminal replay; prior managed drafts permit only verified ownership reconciliation. The content-base guard cannot override this boundary.
+- **Validation:** authenticate admitted caller and validate exact schema, target, type, mode, branch policy and transport concurrency without a live source-label recheck. After caller admission, the target mints a repository-scoped App 5100679 token from `AI_SDLC_RESULT_WRITER_PRIVATE_KEY` for portfolio-tasks Issues write and Contents write, verifies the `ai-sdlc-result-writer` App slug, trusted terminal classification, issue-comment create/delete and no-op dispatch capability. This is not a read-only probe. The report receiver separately mints a fresh token from `RESULT_WRITER_PRIVATE_KEY` mapped to that target secret, journals/forwards the receipt, and the source projects the outcome. No result credential enters Codex or the publication adapter; no `CODEX_RESULT_TOKEN` fallback.
+- **Model prerequisites:** Immutable executor/policy and separately attested current default-branch content are distinct (ADR-013, DEF-0125 live-accepted in V4). Before model login/execution, verify current content provenance, sandbox readiness, publication permission and authenticated push dry-run, plus protected readiness policy binding, credential continuity and 30-day freshness. No current credential health or future readiness is asserted.
+- **Retries/idempotency:** exact V5 delivery identity is stable; no automatic paid retry or terminal replay. Independently observe branch and PR state; disagreement fails closed. Result receipt reconciliation does not repeat execution.
+- **Ownership:** portfolio-tasks owns human approval and terminal projection; `.github` owns current activation, admission and receiver; this target owns local policy and draft publication.
 
 ## External interface: Portfolio Tasks
 
 - **Recommendation intake input:** source engagement/recommendation/decision references, disposition and conditions, outcome/scope/exclusions, independently understandable proposed tasks by owner, acceptance outcomes, dependencies, risks, readiness, priority rationale, classification, transfer authorization, correlation and idempotency.
 - **Execution-source input:** canonical issue reference plus stable structured
-  repository-change approval evidence, executor assignment and classification.
-- **Output expected:** accepted/rejected acknowledgement, external identity/version, authoritative status and safe reason.
-- **Assumptions/unknowns:** exact schema, transport, labels/state model, deduplication, cancellation, permissions, retention and SLA are unknown until confirmed.
-- **Validation:** never infer authority/classification from prose or a mutable
-  label; validate evidence binding authority, approved revision/scope and target,
-  and apply canonical edit/withdrawal/revocation/freshness rules. Treat cached
-  state as advisory. Consulting approval remains a separate domain concept.
-- **Retries:** transport failure may retry with identical idempotency identity after reconciliation; business rejection or revoked authority may not.
-- **Ownership:** Portfolio Tasks owns intake, priority, approval and task state; this repository owns proposal construction and traceability.
+  repository-change approval evidence, executor assignment and classification are source-owned; the target consumes router-admitted input.
+- **Output expected:** canonical correlated result, transported by the receiver and projected by the source; acknowledgement is not success.
+- **Validation:** source and router validate authority, approved revision/scope, target and edit/revocation rules upstream. Target authenticates admitted caller and applies local policy without a fresh source-label or proof check. Consulting approval remains distinct.
+- **Retries:** proposal intake may reconcile identical identities; V5 execution never automatically retries paid work or replays terminal deliveries.
+- **Ownership:** Portfolio Tasks owns human approval and terminal projection; this repository owns proposals and traceability.
 
 ## External interface: Slugger
 

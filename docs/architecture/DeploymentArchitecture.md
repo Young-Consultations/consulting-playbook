@@ -42,7 +42,7 @@ The current target execution workflow is a separate ephemeral CI deployment unit
 
 ## Environments and promotion
 
-Knowledge, schemas and application units progress through review/validation, non-production acceptance and approved release. Environments isolate identities, credentials, stores and external endpoints. Production/client information is prohibited in development/test unless specifically authorized and protected. Immutable artifact identity and compatibility evidence accompany promotion; rollback selects a known-good version rather than editing history.
+Knowledge, schemas and application units progress through review/validation, non-production acceptance and approved release. Environments isolate identities, credentials, stores and external endpoints. Production/client information is prohibited in development/test unless specifically authorized and protected. Immutable artifact identity and compatibility evidence accompany promotion; generic application rollback selects a reviewed known-good version rather than editing history. V5 executor recovery is deny-only.
 
 ## Scaling
 
@@ -69,7 +69,7 @@ Default deny inbound and outbound; expose only presentation/API endpoints needed
 
 ## Release and rollback
 
-Release units declare knowledge/schema/application versions and supported contract matrix. Use progressive rollout for behavioral automation, synthetic/de-identified smoke scenarios and compatibility gates. Rollback must preserve newer records/readability and never re-run an external effect. For executor rollback, disable dispatch first, restore the known-good workflow/policy/contract pin, and reconcile identities already published before redelivery.
+Release units declare knowledge/schema/application versions and supported contract matrix. Use progressive rollout for behavioral automation, synthetic/de-identified smoke scenarios and compatibility gates. Rollback must preserve newer records/readability and never re-run an external effect. V5 recovery is deny-only: `no-reviewed-safe-rollback`, candidate null, `real_resume_authorized: false`, DEF-0105 accepted-risk. No predecessor is an approved execution-safe rollback; future recovery composition requires independent verification and separate owner authorization. Do not replay terminal deliveries.
 
 ## Deployment acceptance questions
 

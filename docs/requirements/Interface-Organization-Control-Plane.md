@@ -72,13 +72,7 @@ cause a second lifecycle transition.
 
 ## Failure, retry, and idempotency
 
-Transient transport/platform failure MAY be retried with the same logical
-delivery identity. Redelivery SHALL reuse one exactly matching managed draft.
-An orphaned branch, conflicting/invalid ownership marker, multiple matches,
-non-draft managed PR, or closed/merged prior PR requires manual reconciliation;
-the same identity does not authorize replacement. A new identity may be issued
-only by the external authority after reconciliation. Serialization is a race
-reduction mechanism, not the idempotency guarantee.
+Transient transport reconciliation MAY preserve exact logical delivery identity, but V5 does not authorize automatic paid retry or terminal replay. Verified owned-draft reuse and receiver receipt reconciliation cannot invoke another model. Orphaned/conflicting/invalid ownership or multiple, non-draft, closed or merged PRs require manual reconciliation. A new identity requires separate external authorization. Serialization is not idempotency proof.
 
 ## Versioning and compatibility
 
@@ -87,11 +81,8 @@ complete shared-fixture oracle at recovery candidate
 `e27b8a541afbd27b4be5606a19ffa43637ad312a`. Their blob identities and the
 target workflow/adapter/harness are bound by the non-recursive conformance pin.
 Internal paths, unverified modules/packages, locally redefined expectations, and
-mutable references MUST NOT be used. The 2.3.1 compatibility release and
-receiver tag are published and live-verified. Current operational activation is separate
-router-owned mutable state and MUST NOT be inferred from or enforced by the
-target's immutable compatibility pin.
-Upgrades require reviewed compatibility evidence and rollback instructions.
+mutable references MUST NOT be used. The published and attested V5 composition is `ai-sdlc-v5.0.0` at `3cce887fc393fa80ed8f79308ca9b9c7241ce622` and `codex-adapter-v5.0.0` at `e4328a6ddde2da6e691b8127b01863b659a5537b`. See the [accepted release record](https://github.com/Young-Consultations/.github/blob/37c84d0dbba03effc67ee5ee1819e77b5bc9e0c5/docs/releases/5.0.0.md).
+Current activation is router-owned and must not be inferred from the immutable compatibility pin. V5 recovery is deny-only: `no-reviewed-safe-rollback`, candidate null, `real_resume_authorized: false`, DEF-0105 accepted-risk. No predecessor is an approved execution-safe rollback; future recovery composition requires independent verification and separate owner authorization. Do not replay terminal deliveries. Upgrades require reviewed compatibility evidence.
 Producers MUST NOT silently change field semantics within a version. Consumers
 MUST reject unsupported versions. Results MUST use a version compatible with the
 accepted input.
@@ -108,8 +99,4 @@ wrong target, retries, partial failure, and sanitized failures.
 The exact target and receiver interfaces, schemas, immutable capability
 semantics, and executable fixture oracle are recorded in
 [NextMVP.md](NextMVP.md). The organization router owns current activation and
-enforces it before dispatch. The canonical receiver owns result transport;
-transport acceptance cannot be reported as execution success. This repository
-must consume those interfaces without inventing a package/API, competing
-receiver, fixture expectation, activation rule, or contract extension. Target
-implementation does not enable live routing.
+enforces it before dispatch. The canonical V5 receiver owns authenticated result journaling and forwarding; portfolio-tasks owns terminal projection. Transport acceptance is not execution success. This repository must not invent a competing receiver, contract extension, activation switch or source approval. Implementation does not enable live routing.

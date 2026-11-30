@@ -59,8 +59,7 @@ Publication Coordinator, and the control-plane/portfolio/Git ports. It excludes
 AC-01–07 consulting runtime implementation. FR-EXE-01–02 and the profile's listed
 NFRs trace through UC-10 and Sequences 6–7 to deterministic fake-executor,
 fake-publication, duplicate/result-replay, failure, and shared-manifest alignment
-evidence. The terminal boundary is one validated draft or reuse/no-change and one
-canonical correlated result; no merge or downstream lifecycle is included.
+evidence. The V5 terminal boundary is one validated draft or verified reuse, verify success or canonical rejection/failure, and one correlated result; empty implement output fails before validation. Historical shared no-change vocabulary is preserved; no merge or downstream lifecycle is included.
 ADR-013 and approved issue #93 additionally require a separately attested
 current content SHA, immutable trusted policy, bounded worktree isolation,
 three moving-default-HEAD publication checks, quarantined partial remote

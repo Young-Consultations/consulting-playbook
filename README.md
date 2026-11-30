@@ -28,11 +28,8 @@ the two required string inputs `execution_input_json` and
 `concurrency_group`. No `workflow_call`, artifact/run-ID, field-by-field, or
 fallback entry point is active.
 
-The published 2.4.5 target is `codex-adapter-v2.4.5` at
-`4f062ca73acfc3458f0d690bf1c7687bafd0a8eb`; it pins the organization receiver
-to `ai-sdlc-v2.4.5`, Codex CLI to `0.154.0`, model to `gpt-5.3-codex`, and
-the runtime schema validator to `4.26.0`. Its immutable pre-publication
-conformance evidence remains bound by `config/mvp-conformance-pin.json`.
+The published and attested V5 composition is `ai-sdlc-v5.0.0` at `3cce887fc393fa80ed8f79308ca9b9c7241ce622` and `codex-adapter-v5.0.0` at `e4328a6ddde2da6e691b8127b01863b659a5537b`. See the [accepted release record](https://github.com/Young-Consultations/.github/blob/37c84d0dbba03effc67ee5ee1819e77b5bc9e0c5/docs/releases/5.0.0.md).
+The checked-in conformance pin binds pre-publication compatibility, not the live release acceptance.
 Organization release 2.4.5 was attested, deployed Runtime Preflight and immutable
 REAL preflight passed, and fresh REAL issue #154 then exercised the published
 path end to end. Target run 36279165335 prepared the sandbox, executed Codex,
@@ -44,16 +41,7 @@ conformance and human review and merged at
 then reused the same managed draft without a second Codex execution but exposed
 DEF-0064: the deployed result credential's comment author did not match the
 immutable receiver result-author policy, so the receiver could not recognize
-its own prior journal evidence. The unpublished 3.0.0 target candidate binds
-that result path to the dedicated `ai-sdlc-result-writer` GitHub App
-(App ID `5100679`), capability-checks a short-lived repository-scoped token
-before Codex, and pins the future matching 3.0.0 receiver, which will mint a
-fresh post-execution token. Published 2.4.4 remains immutable
-previous-generation evidence, but REAL #151 proved it is not an execution-safe
-rollback for cost-bearing implementation because its publication transport can
-lose successful Codex work. Any rollback that may invoke Codex must select a
-separately reviewed safe release or disable REAL execution. Older release
-evidence remains historical.
+its own prior journal evidence. The later App-credential repair resolved DEF-0064; V5 uses the dedicated result writer as described below. Published 2.4.4 remains historical and unsafe for REAL rollback (REAL #151). V5 recovery is deny-only: `no-reviewed-safe-rollback`, candidate null, `real_resume_authorized: false`, DEF-0105 accepted-risk. No predecessor is an approved execution-safe rollback; future recovery composition requires independent verification and separate owner authorization. Do not replay terminal deliveries.
 
 The recovery evidence is bound to
 `Young-Consultations/.github@e27b8a541afbd27b4be5606a19ffa43637ad312a`.
@@ -76,14 +64,8 @@ scenarios reach that real adapter seam and every prohibited effect counter is
 zero. The 2026-08-13
 [activation-readiness review](ai-sdlc/engineering-journal/2026-08-13-immutable-baseline-activation-blocker.md)
 records historical blockers in the 2.3.1-era recovery path. Those blockers were
-subsequently resolved through later immutable releases. The current published
-2.4.5 path has passed control-plane publication attestation, deployed Runtime
-Preflight, consumer repin, and the initial governed REAL issue #154. Full
-redelivery acceptance remains blocked by DEF-0064 from REAL issue #156. The
-3.0.0 candidate is pre-publication evidence only until its immutable target and
-control-plane releases plus controlled REAL redelivery pass. Activation remains
-organization-router state rather than repository-owned state;
-this target must not create a second activation switch.
+subsequently resolved through later immutable releases. V5.12b accepted one governed REAL implementation (#178; original draft #110), the sole trusted implementation capture. Human integration #112 is separate; #110 and #178 remain open, #109 closed unmerged, #167 retired not_planned, #176 open and retired (negative eligibility only), and #171 is V4 historical negative eligibility evidence only. Future REAL is held pending fresh prerequisites, exact source approval and separate protected approval/spending authorization. Estimated implementation cost $0.05018 is not invoice proof or a future spending cap.
+Activation remains organization-router state; consulting is the sole enabled target and this repository must not create a second activation switch.
 
 Upgrades to the organization control-plane release require an explicit reviewed repository change. V5 has no reviewed safe rollback candidate; rollback recovery denies REAL resume, and any future recovery composition requires independent verification and separate owner authorization per the organization rollback guidance (https://github.com/Young-Consultations/.github/blob/a36acc1d31b354aa293f4ad9d9610169c0fcce14/docs/releases.md#rollback).
 
@@ -106,6 +88,10 @@ mode may run one bounded executor and create or reuse one deterministic draft
 pull request. Target execution can never merge
 automatically; human review and merge are always required.
 
+After caller admission, the target mints a repository-scoped App 5100679 token from `AI_SDLC_RESULT_WRITER_PRIVATE_KEY` for portfolio-tasks Issues write and Contents write, verifies the `ai-sdlc-result-writer` App slug, trusted terminal classification, issue-comment create/delete and no-op dispatch capability. This is not a read-only probe. The report receiver separately mints a fresh token from `RESULT_WRITER_PRIVATE_KEY` mapped to that target secret, journals/forwards the receipt, and the source projects the outcome. No result credential enters Codex or the publication adapter; no `CODEX_RESULT_TOKEN` fallback.
+
+Immutable executor/policy and separately attested current default-branch content are distinct (ADR-013, DEF-0125 live-accepted in V4). Before model login/execution, verify current content provenance, sandbox readiness, publication permission and authenticated push dry-run, plus protected readiness policy binding, credential continuity and 30-day freshness. No current credential health or future readiness is asserted.
+
 Before implementation, the production adapter confirms that the separate
 publication identity reports repository write access and proves the same authenticated
 Git push transport used by publication with a non-mutating dry-run. It then mirrors the
@@ -121,11 +107,7 @@ model tools can run. The raw key is therefore absent from
 the executor environment, readable filesystem paths, and ancestor process
 environments while model tools can run. The publication credential and trusted
 caller allowlist cross the same anonymous handoff rather than remaining in the
-process environment. Codex runs from this repository root
-with the pinned client and model under the `workspace-write` sandbox. Draft-PR
-creation remains the authoritative check of the
-publication token's pull-request write permission because GitHub provides no
-read-only permission probe for that scope.
+process environment. Codex runs from the separately attested content worktree under the pinned client/model and `workspace-write` sandbox. The historical V5.8 no-model canary and V5.9 readiness handoff supply time-specific capability evidence, not an ongoing permission guarantee.
 
 The target workflow enables unprivileged user namespaces and removes the
 Ubuntu AppArmor restriction for them on its ephemeral GitHub runner before
@@ -243,9 +225,7 @@ not changed by this repository. The exact target inputs are
 `execution_input_json` and `concurrency_group`; see the
 [next-MVP profile](docs/requirements/NextMVP.md) for the complete immutable
 interface, approval/content boundaries, and fake conformance requirements.
-Existing run-ID branches are legacy and are not adopted automatically. Rollback
-must disable dispatch first and must not redeliver identities already published
-until operators reconcile their managed PRs.
+Existing run-ID branches are legacy and are not adopted automatically. V5 recovery is deny-only: `no-reviewed-safe-rollback`, candidate null, `real_resume_authorized: false`, DEF-0105 accepted-risk. No predecessor is an approved execution-safe rollback; future recovery composition requires independent verification and separate owner authorization. Do not replay terminal deliveries.
 
-The immutable `codex-adapter-v2.4.6` tag remains unused evidence because issue #85 reclassified the receiver-secret interface change as MAJOR. The active corrective candidate is 3.0.0; no `ai-sdlc-v2.4.6` control-plane release is authorized.
+The immutable `codex-adapter-v2.4.6` tag remains unused historical evidence because issue #85 reclassified the receiver-secret change as MAJOR; no corresponding control-plane release was authorized.
 

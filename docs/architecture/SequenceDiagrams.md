@@ -140,7 +140,7 @@ sequenceDiagram
   participant V as Repository Validator
   C->>T: Canonical versioned execution input
   T->>T: Validate public contract API/version/target/mode
-  T->>T: Validate stable portfolio approval proof + local policy
+  T->>T: Authenticate admitted caller + validate local policy
   alt invalid or unavailable
     T-->>C: Canonical correlated rejection result
   else authorized verify
@@ -159,35 +159,33 @@ sequenceDiagram
   participant H as Git Host
   participant X as Bounded Executor
   T->>T: Authenticate admitted caller + validate target policy
+  T->>T: Trusted terminal receipt and result credential preflight
   T->>H: Inspect deterministic branch + all PRs for delivery identity
   alt one valid open managed draft
     H-->>T: Existing draft
     T-->>C: Reused success/result
-  else branch/marker/closed-PR ambiguity
-    H-->>T: Conflicting state
-    T-->>C: Blocked; manual recovery required
+  else terminal failure or branch/marker/closed-PR ambiguity
+    H-->>T: Blocked or conflicting state
+    T-->>C: Blocked; manual reconciliation, no model retry
   else new delivery
+    T->>T: Attest current content + sandbox + publisher readiness
     T->>X: Authorized bounded task
     X-->>T: Candidate changes
-    T->>T: Validate and test; commit locally
-    T->>T: Revalidate approval freshness/revocation + target policy
-    alt approval revoked, stale, or unavailable
-      T-->>C: Rejected; no remote publication effects
-    else publication still authorized
-      T->>H: Create deterministic remote branch
-      alt another attempt wins
-        H-->>T: Create conflict
-        T->>H: Immediate requery
+    alt empty output
+      T-->>C: Failed codex-runtime before validation
+    else nonempty candidate
+      T->>T: Validate and test; commit locally; recheck current default HEAD
+      alt stale or unavailable base
+        T-->>C: Reject before remote publication
+      else attested base current
+        T->>H: Create-only deterministic remote branch
+        T->>T: Recheck default HEAD before PR and after creation
+        T->>H: Create/reconcile one managed draft only if safe
+        H-->>T: Exact draft or partial/ambiguous effect
+        T-->>C: Deliver canonical result
       end
-      T->>H: Create/requery managed draft with exact marker
-      H-->>T: Exactly one valid draft or ambiguity
-      T-->>C: Deliver/expose canonical success or ambiguous result
     end
   end
 ```
 
-If the executor returns no changes, the adapter emits the canonical no-change
-outcome without branch or PR creation. If result delivery acknowledgement is lost,
-the same result identity is reconciled/replayed without a second lifecycle
-transition. The organization-owned transport and lifecycle terms require external
-confirmation; these diagrams intentionally do not create local equivalents.
+Empty executor output fails with `failed` / `codex-runtime` before validation or publication. A lost result acknowledgement permits only evidence-preserving receiver reconciliation, not execution replay. The organization receiver journals/forwards the result; the source owns terminal projection.

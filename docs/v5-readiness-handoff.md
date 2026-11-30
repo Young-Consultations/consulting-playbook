@@ -1,4 +1,6 @@
-# V5.9 encrypted readiness handoff (proposed, not authorized to run)
+# V5.9 encrypted readiness handoff (historical, completed)
+
+Run 46085603255 produced encrypted artifact 15239791856; owner-attested continuity was verified, the one-time grant revoked and tag-only policy restored as recorded in [organization #77](https://github.com/Young-Consultations/.github/issues/77). The following reviewed procedure is historical, not a current runbook or new authority. Future maintenance requires separate approval.
 
 Preserve the immutable v5 tags and existing repository TARGET_PUBLICATION_TOKEN.
 This maintenance helper reads GitHub evidence and encrypts a v1 readiness
