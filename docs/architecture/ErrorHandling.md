@@ -40,7 +40,16 @@ Within one aggregate, commit state and required audit/event atomically. Across o
 
 ## Retry policy
 
-Generic transient retry uses bounded backoff, jitter and server limits where appropriate. Preserve correlation/effect identity and reconcile possible effects before resubmission. This policy does not authorize V5 automatic paid retry or terminal replay: trusted terminal failure blocks execution; verified owned-draft or result receipt reconciliation cannot invoke another model. New REAL requires separate authorization. Quarantine safely and notify humans within bounded recovery limits.
+Generic retry is limited to transient errors, with capped exponential backoff,
+jitter, explicit attempt/time budgets and server-provided limits. Preserve
+correlation and effect identity; revalidate authorization/classification
+freshness where required and reconcile possible effects before resubmission.
+This policy does not authorize V5 automatic paid retry or terminal replay:
+trusted non-managed terminal evidence blocks execution; verified owned-draft or
+result receipt reconciliation cannot invoke another model. New REAL requires
+separate authorization. Poison messages go to an approved protected quarantine
+or dead-letter path after bounded attempts; notify humans before an SLA or
+recovery threshold expires.
 
 ## User recovery experiences
 

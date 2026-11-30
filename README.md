@@ -81,7 +81,7 @@ The consulting-playbook target workflow owns only repository-specific behavior:
 - running repository validation and tests before publication;
 - producing canonical execution-result/v2 and separately invoking the organization-owned canonical result-receiver interface.
 
-Verify mode is non-mutating: it validates the canonical contract, routing authorization, repository policy, and safe repository checks, but it does not invoke Codex, create a branch, commit, push, or create a pull request.
+Verify mode is target-nonmutating: after authenticated admission, result credential/terminal preflight and ownership reconciliation, it validates the canonical contract, repository policy and safe repository checks (or reuses an exact owned draft). It does not invoke Codex, create a branch, commit, push, or create a pull request. Separately scoped source preflight and receiver effects are not zero-effect operations.
 
 When an admitted request is dispatched by the organization router, implement
 mode may run one bounded executor and create or reuse one deterministic draft
@@ -182,14 +182,16 @@ marker. The canonical marker is embedded as:
 <!-- ai-sdlc-delivery-id: delivery-id; payload-sha256: canonical-payload-digest -->
 ```
 
-Before Codex is invoked, the target independently queries branch existence and
-all open, closed, and merged pull requests with that head. A missing branch and
-no pull requests is a new delivery. Exactly one existing deterministic branch
-and one open draft with a valid, exactly matching marker is a completed
-publication: redelivery returns that pull request URL and skips Codex, branch
-creation, and PR creation. Branch/PR disagreement, including an orphaned branch
-or a PR whose branch is missing, fails `ambiguous-rejected` before paid
-execution. This also handles a lost terminal acknowledgement.
+Only after authenticated admission and V5 terminal-result preflight with an
+explicit `none` or `managed-draft` classification does the adapter independently
+query branch existence and all open, closed, and merged pull requests with that
+head. A missing branch and no pull requests is a new-delivery candidate only
+with `none` classification. A prior `managed-draft` classification requires
+exactly one verified owned open draft; absence or mismatch fails closed. One
+exactly matching valid managed draft may be reused without Codex, branch or PR
+creation. Branch/PR disagreement, including an orphaned branch or a PR whose
+branch is missing, fails `ambiguous-rejected` before paid execution. This is
+reconciliation, not authorization to replay a terminal delivery.
 
 Create conflicts are recovered without sleeps: the losing attempt immediately
 re-queries and may reuse exactly one valid managed draft. Concurrency using the
@@ -208,9 +210,11 @@ The publication guarantee is: for one canonical delivery identity, this target
 maps to one deterministic managed branch, permits at most one open managed draft
 PR, and performs at most one completed publication effect. This is an
 exactly-once **publication-effect** guarantee under GitHub's branch/PR atomicity
-boundaries, not a claim that Codex itself executes exactly once. A retry racing
-before either attempt publishes can execute Codex more than once, but only one
-valid publication can be accepted.
+boundaries, not a claim that Codex itself executes exactly once. Hypothetical
+overlapping admitted attempts before either publishes could execute Codex more
+than once; only one valid publication can be accepted. This residual limitation
+is not permission to retry paid work or replay a terminal delivery. Future REAL
+requires separate approval under the current V5 hold.
 
 The canonical result retains the delivery input (including delivery and
 correlation identity), source issue, target repository, deterministic branch,

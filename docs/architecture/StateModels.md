@@ -101,35 +101,55 @@ Retry from Indeterminate is reconciliation-first and uses the same idempotency i
 ```mermaid
 stateDiagram-v2
   [*] --> Received
-  Received --> Rejected: caller/contract/target/local policy invalid
-  Received --> Verified: verify mode checks complete
-  Received --> Ready: implement admitted + safe terminal classification + publication absent + prerequisites
-  Received --> Reused: exact valid managed draft exists
-  Received --> Blocked: terminal failure/ambiguous/orphaned/closed prior state
-  Ready --> Executing
+  Received --> WorkflowStopped: caller/contract/source binding invalid
+  Received --> Preflight: admitted input and source bound
+  Preflight --> WorkflowStopped: unsafe or non-managed terminal receipt
+  Preflight --> AdapterGate: safe none or managed-draft classification
+  AdapterGate --> Rejected: invalid admission or safety proof
+  AdapterGate --> Discovery: admission and proof valid
+  Discovery --> Reused: exact valid owned draft
+  Discovery --> Blocked: conflict or managed-draft proof without owned draft
+  Discovery --> Verifying: absent with none classification and verify mode
+  Verifying --> Verified: checks pass
+  Verifying --> ValidationFailed: checks fail
+  Discovery --> Ready: absent with none classification and implement mode
+  Ready --> Blocked: prerequisite failure
+  Ready --> Executing: prerequisites safe
   Executing --> RuntimeFailed: empty output before validation
-  Executing --> ValidationFailed
+  Executing --> ValidationFailed: validation or tests fail
   Executing --> Publishing: candidate validates
-  Publishing --> Published: exact managed draft confirmed
-  Publishing --> Blocked: conflict cannot reconcile safely
-  Verified --> [*]
-  RuntimeFailed --> [*]
-  Reused --> [*]
-  Published --> [*]
-  Rejected --> [*]
-  ValidationFailed --> [*]
-  Blocked --> [*]
+  Publishing --> Published: exact managed draft confirmed and HEAD guards pass
+  Publishing --> Blocked: stale base or conflict cannot reconcile safely
+  WorkflowStopped --> [*]
+  Verified --> ReportGate
+  RuntimeFailed --> ReportGate
+  Reused --> ReportGate
+  Published --> ReportGate
+  Rejected --> ReportGate
+  ValidationFailed --> ReportGate
+  Blocked --> ReportGate
+  ReportGate --> WorkflowStopped: result or admitted source output absent
+  ReportGate --> ReceiverAttempt: both outputs nonempty
+  ReceiverAttempt --> SourceProjection: accepted forwarding
+  ReceiverAttempt --> Reconciliation: failure or ambiguity
+  SourceProjection --> [*]
+  Reconciliation --> [*]
 ```
 
 Blocked recovery is manual evidence-preserving reconciliation. A replacement requires a newly authorized logical delivery identity; the same identity cannot overwrite or reopen history.
 
-Every terminal state maps to the organization-owned canonical result vocabulary
-and one idempotent result transition. The local model does not prescribe external
-status strings. `Received` can advance only after caller authentication/authorization, canonical
-router admission, and repository policy validation. A material change requires a
-new task ID and approval; the target never uses a mutable portfolio label as an
-authorization check. Interrupted or unknown publication remains
-blocked/ambiguous until reconciliation proves the visible effect.
+Adapter outcomes map to the organization-owned canonical result vocabulary;
+pre-execute workflow failures may have no adapter output or source result. The
+local states are not external status strings. Both verify and implement require
+caller authentication/authorization, canonical router admission, source binding,
+credential/terminal preflight and adapter safety proof before discovery. Verify
+and reuse do not mutate the target repository. Receiver invocation requires both
+nonempty result and admitted source outputs; source-owned terminal projection
+is separate from receiver acknowledgement. Missing or ambiguous evidence is
+reconciled without replay. A material change requires a new task ID and approval;
+the target never uses a mutable portfolio label as an authorization check.
+Interrupted or unknown publication remains blocked/ambiguous until reconciliation
+proves the visible effect.
 
 ## Evidence reference
 

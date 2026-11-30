@@ -17,8 +17,10 @@ preserved separately in the governed workflow and source issue evidence.
 
 The current MVP contribution accepts **one already admitted task**, validates it,
 and in implement mode produces or reuses **one validated managed draft pull
-request**, then emits **one canonical execution-result/v2**. Verify mode only
-validates. This slice preserves the broader consulting-playbook vision but does
+request** on success. Adapter outcomes use **one canonical execution-result/v2**;
+reporting requires the output boundary below. Verify mode performs target-nonmutating
+checks or exact owned-draft reuse after the shared safety gates. This slice preserves
+the broader consulting-playbook vision but does
 not implement the consulting content platform, publish consulting guidance, or
 perform production work.
 
@@ -41,9 +43,11 @@ Deferred functional IDs: `FR-ENG-01`–`FR-ENG-03`, `FR-EVD-01`–`FR-EVD-04`,
 `FR-DEC-01`, `FR-ROAD-01`, `FR-RPT-01`, `FR-HO-01`, `FR-FU-01`, and
 `FR-KM-01`–`FR-KM-02`. Nonfunctional IDs not listed as included are deferred
 until their associated capability is implemented. Explicitly deferred are rich
-v3 approval evidence, cross-repository modification, automatic merge,
+v3 approval evidence, arbitrary cross-repository task modification, automatic merge,
 automatic consulting-content publication, release, deployment, production
 operations, and broader content-platform automation not needed by this adapter.
+The narrowly scoped V5 source preflight and result-delivery effects below are
+not cross-repository task implementation authority.
 
 ## Immutable compatibility unit
 
@@ -181,8 +185,8 @@ blocked. A prior managed-draft receipt permits only verified owned-draft
 reconciliation; if its matching
 branch and open draft are missing or inconsistent, reject before Codex. The
 target shall consume an explicit safe preflight classification and reject an
-absent, unsupported, or legacy `not-checked` classification before remote
-effects. The released adapter/receiver and source consumer are version pinned. Immutable executor/policy and separately attested current default-branch content are distinct (ADR-013, DEF-0125 live-accepted in V4). Before model login/execution, verify current content provenance, sandbox readiness, publication permission and authenticated push dry-run, plus protected readiness policy binding, credential continuity and 30-day freshness. No current credential health or future readiness is asserted.
+absent, unsupported, or legacy `not-checked` classification before target remote
+operations. The released adapter/receiver and source consumer are version pinned. Immutable executor/policy and separately attested current default-branch content are distinct (ADR-013, DEF-0125 live-accepted in V4). Before model login/execution, verify current content provenance, sandbox readiness, publication permission and authenticated push dry-run, plus protected readiness policy binding, credential continuity and 30-day freshness. No current credential health or future readiness is asserted.
 No second model call is permitted for a terminally failed delivery.
 The preflight's App installation token remains outside the Codex adapter.
 
@@ -201,9 +205,10 @@ before the cost-bearing executor is invoked. It shall not read or enforce mutabl
 activation state: receipt from the authenticated organization router is downstream
 of the router's current activation decision.
 
-`delivery_id` is the sole idempotency identity and stays stable across retries;
-`correlation_id` is the observability identity. Processing is at least once with
-idempotent visible effects. The adapter records a payload fingerprint and rejects
+`delivery_id` is the sole idempotency identity and stays stable across permitted
+reconciliation; `correlation_id` is the observability identity. At-least-once
+transport and idempotent visible effects do not authorize automatic paid retries
+or terminal replay. The adapter records a payload fingerprint and rejects
 mutation beneath an existing delivery ID. It derives branch identity
 deterministically from `delivery_id`, searches all relevant PR state for the
 `ai-sdlc-delivery-id` ownership marker, and fails closed if ownership is missing,
@@ -211,16 +216,32 @@ conflicting, or ambiguous. Exactly one matching managed open draft is reused wit
 terminal status `duplicate-reused`. Creation races trigger an immediate requery;
 at most one managed open draft PR may result for a delivery.
 
-Every terminal path emits the exact canonical execution-result/v2, including
-the schema's required null fields, and attempts the organization result receiver.
-It never merges, publishes consulting guidance, releases, deploys, performs a
-production operation, or reads/modifies another repository.
+Adapter outcomes use the exact canonical execution-result/v2, including the
+schema's required null fields. The workflow attempts the organization result
+receiver only when both `execution_result` and admitted `source_issue` outputs
+are nonempty. Admission, preflight or other workflow failure before those outputs
+exist retains failed workflow evidence; it does not imply a receiver invocation,
+receipt or source terminal transition. Reconcile missing results through the
+source-owned boundary, without replaying execution or inventing a receipt.
+
+The target never merges, publishes consulting guidance, releases, deploys,
+performs production operations or undertakes arbitrary cross-repository task
+changes. The admitted source-bound App preflight may read the trusted journal,
+create/delete its capability-check comment and exercise the no-op dispatch;
+the separately credentialed receiver journals and forwards canonical results,
+and portfolio-tasks owns terminal projection. These are narrowly scoped source
+operations, not permission for the Codex adapter to modify another repository.
 
 ### Verify mode
 
-Verify validates request format/schema, caller, capability and repository/content
-policy. It does not invoke Codex, create a branch, or create a PR. Success uses
-`execution_status: verified` and the authoritative null-field requirements.
+Verify shares authenticated admission, source credential/terminal preflight and
+target ownership discovery with implement. Safe exact owned-draft reuse returns
+`duplicate-reused`; a prior managed-draft classification without its verified
+owned draft rejects. For a safe new verify delivery, validate request and
+repository/content policy; success uses `execution_status: verified` and the
+authoritative null-field requirements. Verify never invokes Codex or creates a
+target branch, commit or PR. Source preflight and conditional receiver effects
+are separately scoped as above; verify is not globally zero-effect.
 
 ### Implement mode
 
