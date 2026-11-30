@@ -109,14 +109,15 @@ AI cannot write authoritative state directly. Provider prompts/responses are not
 flowchart TD
   Dispatch[Canonical dispatch] --> Schema[Control-plane contract validation]
   Schema --> Proof[Authenticated admitted caller + target local policy]
-  Proof --> Mode{Mode}
+  Proof --> Preflight[Result credential + trusted terminal receipt preflight]
+  Preflight -- unsafe --> Block[Fail closed; preserve evidence]
+  Preflight -- safe --> State{Deterministic branch and PR state}
+  State -- existing valid draft --> Reuse[Return prior PR]
+  State -- ambiguity/prior terminal failure/orphan --> Block
+  State -- new --> Mode{Mode}
   Mode -- verify --> Checks[Non-mutating policy/repository checks]
   Checks --> Result[Canonical result]
-  Mode -- implement --> Preflight[Trusted terminal receipt + branch and PR state]
-  Preflight --> State{Publication state}
-  State -- existing valid draft --> Reuse[Return prior PR]
-  State -- ambiguity/prior terminal failure/orphan --> Block[Fail closed; preserve evidence]
-  State -- new --> Gate[Current content + sandbox + readiness + credential checks]
+  Mode -- implement --> Gate[Current content + sandbox + readiness + credential checks]
   Gate --> Change[Bounded AI change]
   Change -- empty --> Empty[Failed codex-runtime before validation]
   Change -- nonempty --> Validate[Repository validation and tests]
@@ -132,7 +133,7 @@ flowchart TD
 
 Router admission is the canonical organization approval. The target authenticates
 the admitted caller and applies local policy without a mutable label recheck; each
-material change requires a new task ID and approval. Result delivery uses the organization-owned receiver and source-owned terminal projection; reconcile acknowledgement without repeating execution or lifecycle effects.
+material change requires a new task ID and approval. Verify is target-nonmutating; source preflight and receiver effects are separately scoped. Result delivery uses the organization-owned receiver and source-owned terminal projection; reconcile acknowledgement without repeating execution or lifecycle effects.
 
 ## Transformation rules
 

@@ -71,8 +71,9 @@ Human interfaces must explain consequences, distinguish required/optional/not-ap
 
 - **Recommendation intake input:** source engagement/recommendation/decision references, disposition and conditions, outcome/scope/exclusions, independently understandable proposed tasks by owner, acceptance outcomes, dependencies, risks, readiness, priority rationale, classification, transfer authorization, correlation and idempotency.
 - **Execution-source input:** canonical issue reference plus stable structured
-  repository-change approval evidence, executor assignment and classification are source-owned; the target consumes router-admitted input.
-- **Output expected:** canonical correlated result, transported by the receiver and projected by the source; acknowledgement is not success.
+  repository-change approval evidence, executor assignment and classification. The source owns this evidence; the target consumes router-admitted input.
+- **Output expected:** proposal intake returns accepted/rejected acknowledgement, external identity/version, authoritative status and safe reason. Execution returns a canonical correlated result, transported by the receiver and projected by the source; transport acknowledgement is not execution success.
+- **Proposal intake assumptions/unknowns:** exact schema, transport, labels/state model, deduplication, cancellation, permissions, retention and SLA remain unconfirmed.
 - **Validation:** source and router validate authority, approved revision/scope, target and edit/revocation rules upstream. Target authenticates admitted caller and applies local policy without a fresh source-label or proof check. Consulting approval remains distinct.
 - **Retries:** proposal intake may reconcile identical identities; V5 execution never automatically retries paid work or replays terminal deliveries.
 - **Ownership:** Portfolio Tasks owns human approval and terminal projection; this repository owns proposals and traceability.

@@ -143,12 +143,22 @@ sequenceDiagram
   T->>T: Authenticate admitted caller + validate local policy
   alt invalid or unavailable
     T-->>C: Canonical correlated rejection result
-  else authorized verify
-    T->>V: Safe non-mutating checks
-    V-->>T: Check result
-    T-->>C: Canonical verify result (no Codex/branch/commit/PR)
+  else admitted
+    T->>T: Result credential + trusted terminal receipt preflight
+    T->>T: Inspect deterministic branch and all PRs if preflight safe
+    alt unsafe preflight or conflicting publication state
+      T-->>C: Blocked; preserve evidence
+    else verified prior managed draft
+      T-->>C: Reused success/result
+    else new verify
+      T->>V: Safe non-mutating checks
+      V-->>T: Check result
+      T-->>C: Canonical verify result (no Codex/branch/commit/PR)
+    end
   end
 ```
+
+Verify does not mutate the target repository; source preflight and receiver effects are separately scoped.
 
 ## 7. Implement-mode publication, race and ambiguity
 
@@ -179,9 +189,10 @@ sequenceDiagram
         T-->>C: Reject before remote publication
       else attested base current
         T->>H: Create-only deterministic remote branch
-        T->>T: Recheck default HEAD before PR and after creation
+        T->>T: Recheck default HEAD after push / before PR
         T->>H: Create/reconcile one managed draft only if safe
         H-->>T: Exact draft or partial/ambiguous effect
+        T->>T: Recheck default HEAD after creation; block stale draft
         T-->>C: Deliver canonical result
       end
     end
