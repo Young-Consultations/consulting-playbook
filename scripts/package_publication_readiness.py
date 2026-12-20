@@ -69,7 +69,7 @@ def stamp(value):
 
 def bindings():
     return {"repository": TARGET, "executor_sha": ADAPTER, "control_plane_sha": CONTROL,
-            "environment": ENVIRONMENT, "receiver_ref": "ai-sdlc-v5.0.0",
+            "environment": ENVIRONMENT, "receiver_ref": "ai-sdlc-v5.1.0",
             "policy_revision": POLICY}
 
 
