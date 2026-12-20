@@ -1,7 +1,7 @@
 {
   "report_version": "1.0",
   "repository": "Young-Consultations/consulting-playbook",
-  "adapter_revision": "sha256:a4541514c20bd8f8502c24d46ecc4d03bb771f9b07eb3a0dd524a21d252b42ff",
+  "adapter_revision": "sha256:94661225b06fdbcaa06451b9d67575959c24a0abbe27acbc56c9bcdddaf16215",
   "compatibility_sha": "e27b8a541afbd27b4be5606a19ffa43637ad312a",
   "fixture_set": "TC-MVP-CI-001",
   "fixture_version": "2.3.0",
