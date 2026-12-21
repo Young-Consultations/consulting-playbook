@@ -111,6 +111,7 @@ class HandoffTests(unittest.TestCase):
         env["MAINTENANCE_AUTHORIZATION"] = prefix + f"package:{sha}:123:456:1:{h}:42:{p.digest(pk)}"
         self.assertEqual(p.authorize(env)[0], "package")
         for field, value in (("GITHUB_RUN_ATTEMPT", "2"), ("GITHUB_RUN_ID", "457"), ("GITHUB_ACTOR", "other"),
+                             ("AUTHORIZED_CONTROL_PLANE_SHA", "a"*40), ("PUBLICATION_POLICY_REVISION", "stale-policy"),
                              ("GITHUB_WORKFLOW_SHA", "b"*40), ("GITHUB_REF", "refs/heads/main"),
                              ("PUBLICATION_CANARY_AUTHORIZATION", "active"),
                              ("OPENAI_API_KEY", "synthetic"), ("ENV_KEY_ID", "43")):
@@ -169,7 +170,7 @@ class HandoffTests(unittest.TestCase):
         ctrl = "/repos/Young-Consultations/.github"
         target_ref = p.TARGET + "/.github/workflows/codex-execute.yml@" + p.TAG
         runtime = {"release_state":"published", "control_plane": {
-            "tag": "ai-sdlc-v5.0.0", "tag_published": True, "tag_commit_sha": p.CONTROL},
+            "tag": "ai-sdlc-v5.1.0", "tag_published": True, "tag_commit_sha": p.CONTROL},
             "targets": {p.TARGET: {"enabled": True, "workflow_ref": target_ref}}}
         registry = {"registry_format_version": 1, "repositories": {p.TARGET: {
             "workflow_ref": target_ref, "draft_pr_only": True,
@@ -182,7 +183,7 @@ class HandoffTests(unittest.TestCase):
               "base": {"repo": {"full_name": p.TARGET}, "ref": "main", "sha": plan.base_sha}}
         files = [{"filename": transport.marker_path(plan), "status": "added"}]
         routes = {
-            ctrl + "/commits/ai-sdlc-v5.0.0": {"sha": p.CONTROL},
+            ctrl + "/commits/ai-sdlc-v5.1.0": {"sha": p.CONTROL},
             ctrl + "/contents/release/current-runtime.json?ref=main": content(json.dumps(runtime).encode()),
             ctrl + "/contents/config/codex-repositories.json?ref="+p.CONTROL: content(json.dumps(registry).encode()),
             prefix + "/commits/" + p.TAG: {"sha": p.ADAPTER},

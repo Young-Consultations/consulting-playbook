@@ -14,14 +14,14 @@ import sys
 TARGET = "Young-Consultations/consulting-playbook"
 OWNER = "mightyjoe909"
 ENVIRONMENT = "consulting-playbook-codex"
-ADAPTER = "e4328a6ddde2da6e691b8127b01863b659a5537b"
-CONTROL = "3cce887fc393fa80ed8f79308ca9b9c7241ce622"
-TAG = "codex-adapter-v5.0.0"
-REF = "refs/heads/review/v5-readiness-handoff"
+ADAPTER = "aa31cbc346dd473b32f8fce6d7a92162ad7ae616"
+CONTROL = "cc86d370e9db713f804bac6902fb4597f2f3e592"
+TAG = "codex-adapter-v5.1.0"
+REF = "refs/heads/review/v51-readiness-handoff"
 WORKFLOW = ".github/workflows/package-publication-readiness.yml"
 CANARY_WORKFLOW = ".github/workflows/publication-canary.yml"
 PREFIX = "/repos/" + TARGET
-POLICY = "v5-cutover-20261125-01"
+POLICY = "v51-cutover-20261220-01"
 SNAPSHOT_FIELDS = {"repository", "secret_name", "scope", "created_at", "updated_at",
                    "observed_at", "no_environment_override", "no_org_duplicate",
                    "credential_and_permissions_unchanged"}
