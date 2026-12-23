@@ -108,9 +108,9 @@ original trusted 3.0.1 admission. That exposed DEF-0086: the 3.0.2 router
 could not reuse the predecessor admission on an unchanged authorized retry.
 Published 3.0.3 subsequently repaired that boundary.
 
-The released `codex-adapter-v5.0.0` target
+The candidate `codex-adapter-v5.1.1` target
 uses only the versioned organization receiver. It shall invoke
-`Young-Consultations/.github/.github/workflows/codex-result-receiver.yml@ai-sdlc-v5.0.0`
+`Young-Consultations/.github/.github/workflows/codex-result-receiver.yml@ai-sdlc-v5.1.1`
 with inputs `execution_result` and `source_issue` and the
 `RESULT_WRITER_PRIVATE_KEY` secret, supplied from target secret
 `AI_SDLC_RESULT_WRITER_PRIVATE_KEY`. The matching receiver shall mint a
