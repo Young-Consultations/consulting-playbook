@@ -14,15 +14,15 @@ import sys
 TARGET = "Young-Consultations/consulting-playbook"
 OWNER = "mightyjoe909"
 ENVIRONMENT = "consulting-playbook-codex"
-ADAPTER = "e4328a6ddde2da6e691b8127b01863b659a5537b"
-CONTROL = "3cce887fc393fa80ed8f79308ca9b9c7241ce622"
-TAG = "codex-adapter-v5.0.0"
-CONTROL_TAG = "ai-sdlc-v5.0.0"
-REF = "refs/heads/review/v5-readiness-handoff"
+ADAPTER = "dca87987644d0128518a6e6a25e3ec384135e34a"
+CONTROL = "c026690af4f83e29ccb546af46e5b7b2d0872b81"
+TAG = "codex-adapter-v5.1.1"
+CONTROL_TAG = "ai-sdlc-v5.1.1"
+REF = "refs/heads/review/v511-readiness-handoff"
 WORKFLOW = ".github/workflows/package-publication-readiness.yml"
 CANARY_WORKFLOW = ".github/workflows/publication-canary.yml"
 PREFIX = "/repos/" + TARGET
-POLICY = "v5-cutover-20261125-01"
+POLICY = "v511-cutover-01"
 SNAPSHOT_FIELDS = {"repository", "secret_name", "scope", "created_at", "updated_at",
                    "observed_at", "no_environment_override", "no_org_duplicate",
                    "credential_and_permissions_unchanged"}
@@ -272,13 +272,15 @@ def main():
     try:
         mode, run_id, pair, key_id, pub = authorize(os.environ)
         need(os.environ.get("NO_NETWORK") != "1")
-        # The historical helper remains denied until its actual immutable bindings are updated.
-        # Resolve transport identity before reading credentials or creating a client.
+        # Workflow checks the exact immutable checkout before secrets are mapped.
         immutable = Path(os.environ["IMMUTABLE_ROOT"]).resolve(strict=True)
         sys.path.insert(0, str(immutable / "scripts"))
         import publication_canary_transport as transport
         from publication_canary import Plan
         from publication_readiness import require_readiness
+        for module in ("publication_canary_transport", "publication_canary", "publication_readiness"):
+            need(Path(sys.modules[module].__file__).resolve() == immutable / "scripts" / (module + ".py"))
+        # Deny stale release identities before reading credentials or creating clients.
         need(TAG == transport.ADAPTER_TAG and CONTROL_TAG == transport.RECEIVER)
         read = os.environ.pop("READ_TOKEN", "")
         token = os.environ.pop("TARGET_PUBLICATION_TOKEN", "")
