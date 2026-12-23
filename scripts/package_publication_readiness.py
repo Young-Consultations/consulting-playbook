@@ -17,6 +17,7 @@ ENVIRONMENT = "consulting-playbook-codex"
 ADAPTER = "e4328a6ddde2da6e691b8127b01863b659a5537b"
 CONTROL = "3cce887fc393fa80ed8f79308ca9b9c7241ce622"
 TAG = "codex-adapter-v5.0.0"
+CONTROL_TAG = "ai-sdlc-v5.0.0"
 REF = "refs/heads/review/v5-readiness-handoff"
 WORKFLOW = ".github/workflows/package-publication-readiness.yml"
 CANARY_WORKFLOW = ".github/workflows/publication-canary.yml"
@@ -69,7 +70,7 @@ def stamp(value):
 
 def bindings():
     return {"repository": TARGET, "executor_sha": ADAPTER, "control_plane_sha": CONTROL,
-            "environment": ENVIRONMENT, "receiver_ref": "ai-sdlc-v5.1.0",
+            "environment": ENVIRONMENT, "receiver_ref": CONTROL_TAG,
             "policy_revision": POLICY}
 
 
@@ -207,6 +208,7 @@ def verify_evidence(row, run, reader, publisher, transport, plan_type, now):
     plan = plan_type(row["branch"].removeprefix("ai-sdlc-canary/"), ADAPTER, CONTROL,
                      row["base_sha"], POLICY)
     need(plan.branch == row["branch"])
+    need(TAG == transport.ADAPTER_TAG and CONTROL_TAG == transport.RECEIVER)
     transport.release_check(reader, plan)
     transport.main_ref(reader, plan)
     need(reader.call("GET", PREFIX + "/commits/" + TAG)["sha"] == ADAPTER)
@@ -270,16 +272,18 @@ def main():
     try:
         mode, run_id, pair, key_id, pub = authorize(os.environ)
         need(os.environ.get("NO_NETWORK") != "1")
-        read = os.environ.pop("READ_TOKEN", "")
-        token = os.environ.pop("TARGET_PUBLICATION_TOKEN", "")
-        installed = os.environ.pop("PUBLICATION_READINESS_EVIDENCE", "")
-        need(bool(read) and bool(token) and (bool(installed) == (mode == "verify")))
-        # Workflow checks the exact immutable checkout before secrets are mapped.
+        # The historical helper remains denied until its actual immutable bindings are updated.
+        # Resolve transport identity before reading credentials or creating a client.
         immutable = Path(os.environ["IMMUTABLE_ROOT"]).resolve(strict=True)
         sys.path.insert(0, str(immutable / "scripts"))
         import publication_canary_transport as transport
         from publication_canary import Plan
         from publication_readiness import require_readiness
+        need(TAG == transport.ADAPTER_TAG and CONTROL_TAG == transport.RECEIVER)
+        read = os.environ.pop("READ_TOKEN", "")
+        token = os.environ.pop("TARGET_PUBLICATION_TOKEN", "")
+        installed = os.environ.pop("PUBLICATION_READINESS_EVIDENCE", "")
+        need(bool(read) and bool(token) and (bool(installed) == (mode == "verify")))
 
         reader = transport.GitHub(read)
         publisher = transport.GitHub(token)  # read-only client, never publisher=True

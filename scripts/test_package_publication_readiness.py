@@ -42,6 +42,28 @@ def keys():
 
 
 class HandoffTests(unittest.TestCase):
+    def setUp(self):
+        # The release checkout has no future immutable tag SHA yet. Use only synthetic
+        # bindings with its exact transport identities for offline full-path tests.
+        patcher = patch.multiple(p, ADAPTER="c"*40, CONTROL="d"*40,
+                                 TAG=transport.ADAPTER_TAG, CONTROL_TAG=transport.RECEIVER,
+                                 POLICY="v511-synthetic-test")
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_legacy_helper_binding_denies_before_client(self):
+        with patch.object(p, "TAG", "codex-adapter-v5.0.0"), \
+             patch.object(p, "authorize", return_value=("package",123,pair(),"42",b"x"*32)), \
+             patch.dict(os.environ, {"IMMUTABLE_ROOT": str(Path(__file__).resolve().parents[1]),
+                                     "READ_TOKEN": "synthetic-reader", "TARGET_PUBLICATION_TOKEN": TOKEN}, clear=True), \
+             patch.object(p.sys,"path",list(p.sys.path)), \
+             patch.object(transport,"GitHub") as client, patch.object(p,"logs") as log, \
+             redirect_stdout(StringIO()), redirect_stderr(StringIO()):
+            self.assertEqual(p.main(),1)
+            client.assert_not_called()
+            log.assert_not_called()
+            self.assertEqual(os.environ["TARGET_PUBLICATION_TOKEN"],TOKEN)
+
     def test_ciphertext_roundtrip(self):
         lib, pk, sk = keys()
         raw = p.record_for(ROW, TOKEN, require_readiness, NOW)
@@ -169,7 +191,7 @@ class HandoffTests(unittest.TestCase):
         ctrl = "/repos/Young-Consultations/.github"
         target_ref = p.TARGET + "/.github/workflows/codex-execute.yml@" + p.TAG
         runtime = {"release_state":"published", "control_plane": {
-            "tag": "ai-sdlc-v5.0.0", "tag_published": True, "tag_commit_sha": p.CONTROL},
+            "tag": p.CONTROL_TAG, "tag_published": True, "tag_commit_sha": p.CONTROL},
             "targets": {p.TARGET: {"enabled": True, "workflow_ref": target_ref}}}
         registry = {"registry_format_version": 1, "repositories": {p.TARGET: {
             "workflow_ref": target_ref, "draft_pr_only": True,
@@ -182,7 +204,7 @@ class HandoffTests(unittest.TestCase):
               "base": {"repo": {"full_name": p.TARGET}, "ref": "main", "sha": plan.base_sha}}
         files = [{"filename": transport.marker_path(plan), "status": "added"}]
         routes = {
-            ctrl + "/commits/ai-sdlc-v5.0.0": {"sha": p.CONTROL},
+            ctrl + "/commits/" + p.CONTROL_TAG: {"sha": p.CONTROL},
             ctrl + "/contents/release/current-runtime.json?ref=main": content(json.dumps(runtime).encode()),
             ctrl + "/contents/config/codex-repositories.json?ref="+p.CONTROL: content(json.dumps(registry).encode()),
             prefix + "/commits/" + p.TAG: {"sha": p.ADAPTER},
