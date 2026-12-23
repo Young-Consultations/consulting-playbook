@@ -56,7 +56,7 @@ jobs:
           set -euo pipefail
           [[ "$GITHUB_REPOSITORY" == "Young-Consultations/consulting-playbook" ]]
           [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]
-          [[ "$GITHUB_REF" == "refs/heads/review/v5-readiness-handoff" ]]
+          [[ "$GITHUB_REF" == "refs/heads/review/v512-readiness-handoff" ]]
           [[ "$GITHUB_ACTOR" == "mightyjoe909" && "$TRIGGERING_ACTOR" == "mightyjoe909" ]]
           [[ "$GITHUB_RUN_ATTEMPT" == "1" && "$GITHUB_SHA" == "$EXPECTED_HELPER_SHA" ]]
           [[ "$EXPECTED_WORKFLOW_SHA" == "$EXPECTED_HELPER_SHA" ]]
@@ -95,14 +95,14 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: e4328a6ddde2da6e691b8127b01863b659a5537b
+          ref: 2c3ba084056ae100aaa4bacda9bdf33139b41973
           path: immutable
           persist-credentials: false
       - name: Check exact helper and immutable validator identities
         run: |
           set -euo pipefail
           [[ "$(git rev-parse HEAD)" == "$EXPECTED_HELPER_SHA" ]]
-          [[ "$(git -C immutable rev-parse HEAD)" == "e4328a6ddde2da6e691b8127b01863b659a5537b" ]]
+          [[ "$(git -C immutable rev-parse HEAD)" == "2c3ba084056ae100aaa4bacda9bdf33139b41973" ]]
           python3 -c 'import ctypes; ctypes.CDLL("libsodium.so.23")'
       - name: Package encrypted evidence only
         if: inputs.mode == 'package'

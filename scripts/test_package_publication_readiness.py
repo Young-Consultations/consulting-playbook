@@ -42,27 +42,21 @@ def keys():
 
 
 class HandoffTests(unittest.TestCase):
-    def setUp(self):
-        # The release checkout has no future immutable tag SHA yet. Use only synthetic
-        # bindings with its exact transport identities for offline full-path tests.
-        patcher = patch.multiple(p, ADAPTER="c"*40, CONTROL="d"*40,
-                                 TAG=transport.ADAPTER_TAG, CONTROL_TAG=transport.RECEIVER,
-                                 POLICY="v511-synthetic-test")
-        patcher.start()
-        self.addCleanup(patcher.stop)
-
-    def test_legacy_helper_binding_denies_before_client(self):
-        with patch.object(p, "TAG", "codex-adapter-v5.0.0"), \
-             patch.object(p, "authorize", return_value=("package",123,pair(),"42",b"x"*32)), \
-             patch.dict(os.environ, {"IMMUTABLE_ROOT": str(Path(__file__).resolve().parents[1]),
-                                     "READ_TOKEN": "synthetic-reader", "TARGET_PUBLICATION_TOKEN": TOKEN}, clear=True), \
-             patch.object(p.sys,"path",list(p.sys.path)), \
-             patch.object(transport,"GitHub") as client, patch.object(p,"logs") as log, \
-             redirect_stdout(StringIO()), redirect_stderr(StringIO()):
-            self.assertEqual(p.main(),1)
-            client.assert_not_called()
-            log.assert_not_called()
-            self.assertEqual(os.environ["TARGET_PUBLICATION_TOKEN"],TOKEN)
+    def test_stale_release_binding_denies_before_secret_read_or_client(self):
+        for field, stale in (("TAG", "codex-adapter-v5.0.0"),
+                             ("CONTROL_TAG", "ai-sdlc-v5.0.0")):
+            with self.subTest(field=field), patch.object(p, field, stale), \
+                 patch.object(p, "authorize", return_value=("package",123,pair(),"42",b"x"*32)), \
+                 patch.dict(os.environ, {"IMMUTABLE_ROOT": str(Path(__file__).resolve().parents[1]),
+                                         "READ_TOKEN": "synthetic-reader", "TARGET_PUBLICATION_TOKEN": TOKEN}, clear=True), \
+                 patch.object(p.sys,"path",list(p.sys.path)), \
+                 patch.object(transport,"GitHub") as client, patch.object(p,"logs") as log, \
+                 redirect_stdout(StringIO()), redirect_stderr(StringIO()):
+                self.assertEqual(p.main(),1)
+                client.assert_not_called()
+                log.assert_not_called()
+                self.assertEqual(os.environ["READ_TOKEN"],"synthetic-reader")
+                self.assertEqual(os.environ["TARGET_PUBLICATION_TOKEN"],TOKEN)
 
     def test_ciphertext_roundtrip(self):
         lib, pk, sk = keys()
@@ -133,6 +127,7 @@ class HandoffTests(unittest.TestCase):
         env["MAINTENANCE_AUTHORIZATION"] = prefix + f"package:{sha}:123:456:1:{h}:42:{p.digest(pk)}"
         self.assertEqual(p.authorize(env)[0], "package")
         for field, value in (("GITHUB_RUN_ATTEMPT", "2"), ("GITHUB_RUN_ID", "457"), ("GITHUB_ACTOR", "other"),
+                             ("AUTHORIZED_CONTROL_PLANE_SHA", "a"*40), ("PUBLICATION_POLICY_REVISION", "stale-policy"),
                              ("GITHUB_WORKFLOW_SHA", "b"*40), ("GITHUB_REF", "refs/heads/main"),
                              ("PUBLICATION_CANARY_AUTHORIZATION", "active"),
                              ("OPENAI_API_KEY", "synthetic"), ("ENV_KEY_ID", "43")):
@@ -169,7 +164,8 @@ class HandoffTests(unittest.TestCase):
                    run_attempt=1, status="completed", conclusion="success")
         p.run_identity(run, 123)
         for change in ({"run_attempt": 2}, {"head_sha": "a"*40}, {"conclusion": "failure"},
-                       {"triggering_actor": {"login": "other"}}, {"event": "push"}):
+                       {"triggering_actor": {"login": "other"}}, {"event": "push"},
+                       {"head_branch": p.REF.removeprefix("refs/heads/")}, {"head_branch": "codex-adapter-v5.1.0"}):
             with self.assertRaises(p.Blocked):
                 p.run_identity(dict(run, **change), 123)
         job = {"id": 456, "run_id": 123, "name": "canary", "head_sha": p.ADAPTER,
