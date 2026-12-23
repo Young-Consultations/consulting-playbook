@@ -10,7 +10,7 @@ import re
 
 TARGET = "Young-Consultations/consulting-playbook"
 ENVIRONMENT = "consulting-playbook-codex"
-RECEIVER = "ai-sdlc-v5.1.1"
+RECEIVER = "ai-sdlc-v5.1.2"
 
 
 class Blocked(ValueError):

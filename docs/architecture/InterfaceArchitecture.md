@@ -58,8 +58,8 @@ Human interfaces must explain consequences, distinguish required/optional/not-ap
   GitHub unrelated refs cannot be atomically frozen; retain exact partial
   effect provenance, do not claim zero transient writes, and never auto-merge
   or spend more model calls to reconcile drift.
-- **Exact receiver self-pin:** The V5.1.1 candidate target invokes
-  `Young-Consultations/.github/.github/workflows/codex-result-receiver.yml@ai-sdlc-v5.1.1`
+- **Exact receiver self-pin:** The V5.1.2 candidate target invokes
+  `Young-Consultations/.github/.github/workflows/codex-result-receiver.yml@ai-sdlc-v5.1.2`
   as its immutable organization-owned result interface.
 - **Terminal receipt boundary:** V5 trusted source journal blocks terminal replay; prior managed drafts permit only verified ownership reconciliation. The content-base guard cannot override this boundary.
 - **Validation:** authenticate admitted caller and validate exact schema, target, type, mode, branch policy and transport concurrency without a live source-label recheck. After caller admission, the target mints a repository-scoped App 5100679 token from `AI_SDLC_RESULT_WRITER_PRIVATE_KEY` for portfolio-tasks Issues write and Contents write, verifies the `ai-sdlc-result-writer` App slug, trusted terminal classification, issue-comment create/delete and no-op dispatch capability. This is not a read-only probe. The report receiver separately mints a fresh token from `RESULT_WRITER_PRIVATE_KEY` mapped to that target secret, journals/forwards the receipt, and the source projects the outcome. No result credential enters Codex or the publication adapter; no `CODEX_RESULT_TOKEN` fallback.
