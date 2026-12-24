@@ -182,6 +182,79 @@ def assess(inventory):
     }
 
 
+def _single_line(value):
+    # Escape controls (including bidi and Unicode line separators) so reviewed
+    # user text cannot inject terminal formatting or additional summary lines.
+    return "".join(
+        "\\\\" if ch == "\\" else ch if ch.isprintable() else ascii(ch)[1:-1]
+        for ch in value
+    )
+
+
+def _summary(report):
+    """Project the already-validated report; never copy raw evidence metadata."""
+    lines = []
+
+    def field(label, value):
+        lines.append(label + ": " + _single_line(value))
+
+    def ids(refs):
+        return ", ".join(ref["artifact_id"] for ref in refs) or "none"
+
+    field("Status", report["status"])
+    field("As of", report["as_of"])
+    decision = report["decision"]
+    field("Decision type", decision["decision_type"])
+    field("Decision", decision["decision"])
+    field("Decision owner role", decision["decision_owner_role"])
+    field("Intended action", decision["intended_action"])
+
+    lines.extend(("", "Findings"))
+    if not report["findings"]:
+        lines.append("None supported within supplied evidence.")
+    for finding in report["findings"]:
+        field("Finding", finding["id"] + " (priority " + str(finding["priority"]) + ") " + finding["title"])
+        field("Criterion", finding["criterion"])
+        field("Observation", finding["observation"])
+        field("Evidence IDs", ids(finding["evidence"]))
+        field("Confidence", finding["confidence"])
+        field("Uncertainty", finding["uncertainty"])
+        field("Root cause", finding["root_cause"])
+        field("Decision impact", finding["decision_impact"])
+
+    lines.extend(("", "Strengths"))
+    if not report["strengths"]:
+        lines.append("None supported within supplied evidence.")
+    for strength in report["strengths"]:
+        field("Criterion", strength["criterion"])
+        field("Evidence IDs", ids(strength["evidence"]))
+        lines.append("Reviewed evidence records capability present; effectiveness not established.")
+
+    lines.extend(("", "Limitations"))
+    if not report["limitations"]:
+        lines.append("None recorded within supplied evidence.")
+    for limitation in report["limitations"]:
+        field("Criterion", limitation["criterion"])
+        field("Reason", limitation["reason"])
+        field("Evidence IDs", ids(limitation["references"]))
+
+    lines.extend(("", "Two-week action plan"))
+    if not report["two_week_action_plan"]:
+        lines.append("None proposed within supplied evidence.")
+    for action in report["two_week_action_plan"]:
+        field("Finding", action["finding_id"] + " (priority " + str(action["priority"]) + ")")
+        field("Action", action["action"])
+        field("Proposed owner role", action["proposed_owner_role"])
+        field("Timing", action["timing"])
+        field("Dependency", action["dependency"])
+        field("Verification", action["verification"])
+
+    lines.append("")
+    field("Readout", report["readout"])
+    lines.append("Review only; preserve full JSON separately. No client or release acceptance.")
+    return "\n".join(lines)
+
+
 def _pairs(pairs):
     result = {}
     for key, value in pairs:
@@ -192,11 +265,15 @@ def _pairs(pairs):
 
 
 def main(argv):
-    if len(argv) != 2:
-        print("usage: python3 workbench.py INVENTORY.json", file=sys.stderr)
+    if len(argv) == 2 and argv[1] != "--summary":
+        summary_mode, inventory_path = False, argv[1]
+    elif len(argv) == 3 and argv[1] == "--summary":
+        summary_mode, inventory_path = True, argv[2]
+    else:
+        print("usage: python3 workbench.py [--summary] INVENTORY.json", file=sys.stderr)
         return 2
     try:
-        with open(argv[1], "rb") as handle:
+        with open(inventory_path, "rb") as handle:
             data = handle.read(MAX_BYTES + 1)
         if len(data) > MAX_BYTES:
             raise ValueError("inventory limit exceeded")
@@ -205,7 +282,7 @@ def main(argv):
         # Do not echo potentially sensitive input or paths.
         print("HOLD: invalid or ineligible inventory; human review required", file=sys.stderr)
         return 2
-    print(json.dumps(outcome, indent=2, sort_keys=True, ensure_ascii=True))
+    print(_summary(outcome) if summary_mode else json.dumps(outcome, indent=2, sort_keys=True, ensure_ascii=True))
     return 0
 
 
