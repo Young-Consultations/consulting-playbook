@@ -68,6 +68,10 @@ def day(value):
     return date.fromisoformat(value)
 
 
+class _HandlingHold(ValueError):
+    """Explicit eligibility predicate failed; never expose its message in check mode."""
+
+
 def handling(obj, as_of):
     exact(obj, HANDLING)
     for key in HANDLING:
@@ -75,11 +79,11 @@ def handling(obj, as_of):
     # Scope is a local prototype; explicit human review is necessary but not proof
     # that content is truly sanitized or approved. No transfers are performed.
     if obj["classification"] not in ("synthetic", "sanitized"):
-        raise ValueError("classification not eligible")
+        raise _HandlingHold("classification not eligible")
     if obj["purpose"] != "bounded-assessment" or obj["review_decision"] != "approved":
-        raise ValueError("handling review not approved")
+        raise _HandlingHold("handling review not approved")
     if obj["destination"] != "authorized-workspace" or obj["unresolved_restrictions"] != "none":
-        raise ValueError("handling restriction unresolved")
+        raise _HandlingHold("handling restriction unresolved")
     if day(obj["review_date"]) > as_of or day(obj["disposal_due"]) < as_of:
         raise ValueError("handling record outside valid dates")
 
@@ -264,25 +268,44 @@ def _pairs(pairs):
     return result
 
 
-def main(argv):
-    if len(argv) == 2 and argv[1] != "--summary":
-        summary_mode, inventory_path = False, argv[1]
-    elif len(argv) == 3 and argv[1] == "--summary":
-        summary_mode, inventory_path = True, argv[2]
+def _cli_hold(mode, code):
+    if mode == "check":
+        print("WORKBENCH_CHECK_HOLD " + code, file=sys.stderr)
     else:
-        print("usage: python3 workbench.py [--summary] INVENTORY.json", file=sys.stderr)
+        # Preserve the original public failure output; no input details.
+        print("HOLD: invalid or ineligible inventory; human review required", file=sys.stderr)
+    return 2
+
+
+def main(argv):
+    if len(argv) == 2 and argv[1] not in ("--summary", "--check"):
+        mode, inventory_path = "json", argv[1]
+    elif len(argv) == 3 and argv[1] in ("--summary", "--check"):
+        mode, inventory_path = argv[1][2:], argv[2]
+    else:
+        print("usage: python3 workbench.py [--summary|--check] INVENTORY.json", file=sys.stderr)
         return 2
     try:
         with open(inventory_path, "rb") as handle:
             data = handle.read(MAX_BYTES + 1)
-        if len(data) > MAX_BYTES:
-            raise ValueError("inventory limit exceeded")
-        outcome = assess(json.loads(data.decode("utf-8"), object_pairs_hook=_pairs))
+    except (OSError, ValueError):
+        return _cli_hold(mode, "INPUT_UNAVAILABLE")
+    if len(data) > MAX_BYTES:
+        return _cli_hold(mode, "INPUT_FORMAT_OR_LIMIT")
+    try:
+        inventory = json.loads(data.decode("utf-8"), object_pairs_hook=_pairs)
+    except (ValueError, TypeError, UnicodeError, RecursionError):
+        return _cli_hold(mode, "INPUT_FORMAT_OR_LIMIT")
+    try:
+        outcome = assess(inventory)
+    except _HandlingHold:
+        return _cli_hold(mode, "HANDLING_HOLD")
     except (OSError, ValueError, TypeError, UnicodeError, RecursionError):
-        # Do not echo potentially sensitive input or paths.
-        print("HOLD: invalid or ineligible inventory; human review required", file=sys.stderr)
-        return 2
-    print(_summary(outcome) if summary_mode else json.dumps(outcome, indent=2, sort_keys=True, ensure_ascii=True))
+        return _cli_hold(mode, "VALIDATION_HOLD")
+    if mode == "check":
+        print("WORKBENCH_CHECK_READY_NOT_ACCEPTANCE")
+    else:
+        print(_summary(outcome) if mode == "summary" else json.dumps(outcome, indent=2, sort_keys=True, ensure_ascii=True))
     return 0
 
 

@@ -108,13 +108,18 @@ class WorkbenchTests(unittest.TestCase):
             assess(self.inventory)
 
 
-    def _cli(self, content, summary=False):
+    def _cli(self, content, summary=False, check=False):
         with tempfile.TemporaryDirectory() as scratch:
-            inventory = Path(scratch) / "inventory.json"
-            inventory.write_bytes(content if isinstance(content, bytes) else json.dumps(content).encode("utf-8"))
+            inventory = Path(scratch) / "SENTINEL_PRIVATE_FILENAME.json"
+            if content == "directory":
+                inventory.mkdir()
+            elif content is not None:
+                inventory.write_bytes(content if isinstance(content, bytes) else json.dumps(content).encode("utf-8"))
             program = Path(__file__).with_name("workbench.py")
             cmd = [sys.executable, "-B", "-S", str(program)]
-            if summary:
+            if check:
+                cmd.append("--check")
+            elif summary:
                 cmd.append("--summary")
             return subprocess.run(cmd + [str(inventory)], capture_output=True, timeout=10)
 
@@ -179,6 +184,98 @@ class WorkbenchTests(unittest.TestCase):
             for summary_mode in (False, True):
                 with self.subTest(case=type(content).__name__, summary=summary_mode):
                     result = self._cli(content, summary=summary_mode)
+                    self.assertEqual(result.returncode, 2)
+                    self.assertEqual(result.stdout, b"")
+                    self.assertEqual(result.stderr, b"HOLD: invalid or ineligible inventory; human review required\n")
+
+    def _assert_check(self, content, code=None):
+        result = self._cli(content, check=True)
+        if code is None:
+            self.assertEqual(result.returncode, 0)
+            self.assertEqual(result.stdout, b"WORKBENCH_CHECK_READY_NOT_ACCEPTANCE\n")
+            self.assertEqual(result.stderr, b"")
+        else:
+            self.assertEqual(result.returncode, 2)
+            self.assertEqual(result.stdout, b"")
+            self.assertEqual(result.stderr, ("WORKBENCH_CHECK_HOLD " + code + "\n").encode("ascii"))
+        self.assertNotIn(b"SENTINEL_PRIVATE", result.stdout + result.stderr)
+
+    def test_cli_check_ready_does_not_emit_evidence(self):
+        case = copy.deepcopy(self.inventory)
+        case["decision"] = "SENTINEL_PRIVATE_DECISION"
+        case["evidence"][0]["source"] = "SENTINEL_PRIVATE_SOURCE"
+        self._assert_check(case)
+
+    def test_cli_check_explicit_handling_eligibility(self):
+        for level in ("report", "artifact"):
+            for field, value in (("classification", "SENTINEL_PRIVATE_CLASSIFICATION"),
+                                 ("purpose", "wrong-purpose"),
+                                 ("review_decision", "pending"),
+                                 ("destination", "wrong-destination"),
+                                 ("unresolved_restrictions", "pending")):
+                with self.subTest(level=level, field=field):
+                    case = copy.deepcopy(self.inventory)
+                    item = case if level == "report" else case["evidence"][0]
+                    item["handling"][field] = value
+                    self._assert_check(case, "HANDLING_HOLD")
+
+    def test_cli_check_unavailable_and_format(self):
+        for content in (None, "directory"):
+            with self.subTest(content=content):
+                self._assert_check(content, "INPUT_UNAVAILABLE")
+        for name, content in (("malformed", b"{SENTINEL_PRIVATE"),
+                              ("duplicate", b'{"a":1,"a":2}'),
+                              ("encoding", b"\xff"),
+                              ("over-limit", b" " * 65537)):
+            with self.subTest(name=name):
+                self._assert_check(content, "INPUT_FORMAT_OR_LIMIT")
+
+    def test_cli_check_schema_and_handling_dates(self):
+        for name, mutation in (
+            ("extra-field", lambda c: c.update({"SENTINEL_PRIVATE_EXTRA": True})),
+            ("missing-handling-key", lambda c: c["handling"].pop("purpose")),
+            ("malformed-field", lambda c: c["handling"].update({"authorized_access": 7})),
+            ("bad-date", lambda c: c["handling"].update({"review_date": "invalid-date"})),
+            ("future-review", lambda c: c["handling"].update({"review_date": "2026-12-25"})),
+            ("expired-disposal", lambda c: c["evidence"][0]["handling"].update({"disposal_due": "2026-12-23"})),
+            ("review-before-collection", lambda c: c["evidence"][0]["handling"].update({"review_date": "2026-12-23"})),
+        ):
+            with self.subTest(name=name):
+                case = copy.deepcopy(self.inventory)
+                mutation(case)
+                self._assert_check(case, "VALIDATION_HOLD")
+
+    def test_cli_check_first_fault_order(self):
+        for name, mutation, code in (
+            ("shape-before-eligibility",
+             lambda c: (c.update({"extra": True}), c["handling"].update({"review_decision": "pending"})),
+             "VALIDATION_HOLD"),
+            ("report-before-artifact",
+             lambda c: (c["handling"].update({"review_decision": "pending"}),
+                        c["evidence"][0]["handling"].update({"review_date": "bad-date"})),
+             "HANDLING_HOLD"),
+            ("eligibility-before-date",
+             lambda c: c["handling"].update({"review_decision": "pending", "review_date": "bad-date"}),
+             "HANDLING_HOLD"),
+            ("field-type-before-eligibility",
+             lambda c: c["handling"].update({"review_decision": "pending", "authorized_access": 7}),
+             "VALIDATION_HOLD"),
+        ):
+            with self.subTest(name=name):
+                case = copy.deepcopy(self.inventory)
+                mutation(case)
+                self._assert_check(case, code)
+
+    def test_cli_legacy_failure_outputs_still_generic(self):
+        pending = copy.deepcopy(self.inventory)
+        pending["evidence"][0]["handling"]["review_decision"] = "pending"
+        invalid_date = copy.deepcopy(self.inventory)
+        invalid_date["handling"]["review_date"] = "bad-date"
+        for name, content in (("missing", None), ("duplicate", b'{"a":1,"a":2}'),
+                              ("pending", pending), ("invalid-date", invalid_date)):
+            for summary in (False, True):
+                with self.subTest(name=name, summary=summary):
+                    result = self._cli(content, summary=summary)
                     self.assertEqual(result.returncode, 2)
                     self.assertEqual(result.stdout, b"")
                     self.assertEqual(result.stderr, b"HOLD: invalid or ineligible inventory; human review required\n")
