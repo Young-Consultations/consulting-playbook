@@ -45,3 +45,7 @@ misses and overruns as evidence; do not infer repeatability from one pilot or
 demand from reusable assets. Choose continue/change/stop with rationale and
 sample size. Willingness-to-pay and repeatability remain unvalidated until
 actual authorized observations support a bounded conclusion.
+
+## Next validation experiment (proposed, no actuals)
+
+Reuse an anonymized, approved internal illustration of the difference between green CI and intent satisfaction as a conversation aid for the existing $750 pilot; share only after destination-specific review. Test whether delivery leaders recognize a current, bounded decision where that distinction matters. If not, test the existing non-AI delivery-handoff framing. Record the effective week, qualified denominator, relevant responses, proposals, bookings/payments and actual delivery effort only when observed. The internal engineering validation is method learning, not a sale, willingness-to-pay, client evidence, or a reason to increase the scope or price. No outreach, publication or buyer commitments are implied by this note.
