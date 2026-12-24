@@ -265,24 +265,51 @@ def _pairs(pairs):
 
 
 def main(argv):
-    if len(argv) == 2 and argv[1] != "--summary":
-        summary_mode, inventory_path = False, argv[1]
+    if len(argv) == 2 and argv[1] not in ("--summary", "--check"):
+        mode, inventory_path = "default", argv[1]
     elif len(argv) == 3 and argv[1] == "--summary":
-        summary_mode, inventory_path = True, argv[2]
+        mode, inventory_path = "summary", argv[2]
+    elif len(argv) == 3 and argv[1] == "--check":
+        mode, inventory_path = "check", argv[2]
     else:
-        print("usage: python3 workbench.py [--summary] INVENTORY.json", file=sys.stderr)
+        print("usage: python3 workbench.py [--summary|--check] INVENTORY.json", file=sys.stderr)
         return 2
+
+    check_hold = None
     try:
         with open(inventory_path, "rb") as handle:
             data = handle.read(MAX_BYTES + 1)
         if len(data) > MAX_BYTES:
             raise ValueError("inventory limit exceeded")
         outcome = assess(json.loads(data.decode("utf-8"), object_pairs_hook=_pairs))
-    except (OSError, ValueError, TypeError, UnicodeError, RecursionError):
+    except OSError:
+        check_hold = "INPUT_UNAVAILABLE"
+    except (TypeError, UnicodeError, RecursionError):
+        check_hold = "INPUT_FORMAT_OR_LIMIT"
+    except ValueError as exc:
+        if str(exc) in ("duplicate JSON key", "inventory limit exceeded"):
+            check_hold = "INPUT_FORMAT_OR_LIMIT"
+        elif str(exc) in (
+            "classification not eligible",
+            "handling review not approved",
+            "handling restriction unresolved",
+        ):
+            check_hold = "HANDLING_HOLD"
+        else:
+            check_hold = "VALIDATION_HOLD"
+
+    if check_hold:
         # Do not echo potentially sensitive input or paths.
-        print("HOLD: invalid or ineligible inventory; human review required", file=sys.stderr)
+        if mode == "check":
+            print(f"WORKBENCH_CHECK_HOLD {check_hold}", file=sys.stderr)
+        else:
+            print("HOLD: invalid or ineligible inventory; human review required", file=sys.stderr)
         return 2
-    print(_summary(outcome) if summary_mode else json.dumps(outcome, indent=2, sort_keys=True, ensure_ascii=True))
+
+    if mode == "check":
+        print("WORKBENCH_CHECK_READY_NOT_ACCEPTANCE")
+        return 0
+    print(_summary(outcome) if mode == "summary" else json.dumps(outcome, indent=2, sort_keys=True, ensure_ascii=True))
     return 0
 
 
