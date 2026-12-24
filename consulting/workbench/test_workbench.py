@@ -24,6 +24,21 @@ class WorkbenchTests(unittest.TestCase):
         self.assertEqual(report["two_week_action_plan"][0]["finding_id"], f["id"])
         self.assertIn("Verification", report["delivery_map"][0]["step"])
 
+    def test_gap_does_not_assert_absence(self):
+        evidence = self.inventory["evidence"][0]
+        evidence["observations"] = [
+            {"criterion": criterion, "state": "gap", "locator": "Existing but deficient"}
+            for criterion in ("acceptance_trace", "handoff_owner", "result_diagnostic")
+        ]
+        self.inventory["evidence"] = [evidence]
+        report = assess(self.inventory)
+        self.assertEqual(len(report["findings"]), 3)
+        for finding in report["findings"]:
+            self.assertIn("records a gap", finding["observation"])
+            self.assertNotIn("missing", finding["observation"])
+        self.assertIn("Create or correct", report["two_week_action_plan"][0]["action"])
+        self.assertIn("Identify or clarify", report["two_week_action_plan"][1]["action"])
+
     def test_conflict_suppresses_finding(self):
         e = copy.deepcopy(self.inventory["evidence"][0])
         e["id"] = "E-004"
