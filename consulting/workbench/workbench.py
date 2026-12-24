@@ -5,6 +5,7 @@ import json
 import re
 import sys
 from datetime import date
+from typing import Any
 
 VERSION = "0.1.0"
 BASELINE = "software-delivery-pilot-2026-10"
@@ -191,6 +192,60 @@ def _pairs(pairs):
     return result
 
 
+def _escape_text(value: Any) -> str:
+    text = "" if value is None else str(value)
+    return text.encode("unicode_escape").decode("ascii")
+
+
+def _summary(report):
+    lines = [
+        "DRAFT_FOR_HUMAN_REVIEW",
+        f"As of: {_escape_text(report['as_of'])}",
+        f"Reviewed decision: {_escape_text(report['reviewed_decision'])}",
+        "",
+        "Supported findings:",
+    ]
+    if report["findings"]:
+        for finding in report["findings"]:
+            artifact_ids = ", ".join(finding["artifact_ids"])
+            lines.extend([
+                f"- {finding['id']}: {_escape_text(finding['name'])}",
+                f"  Artifact IDs: {_escape_text(artifact_ids)}",
+                f"  Uncertainty: {_escape_text(finding['confidence'])}",
+            ])
+    else:
+        lines.append("- none")
+
+    lines.extend(["", "Strengths:"])
+    if report["strengths"]:
+        for strength in report["strengths"]:
+            lines.append(f"- {strength['id']}: {_escape_text(strength['reason'])}")
+    else:
+        lines.append("- none")
+
+    lines.extend(["", "Limitations:"])
+    if report["limitations"]:
+        for limitation in report["limitations"]:
+            lines.append(f"- {limitation['id']}: {_escape_text(limitation['reason'])}")
+    else:
+        lines.append("- none")
+
+    lines.extend(["", "Prioritized actions:"])
+    if report["two_week_action_plan"]:
+        for action in report["two_week_action_plan"]:
+            lines.extend([
+                f"- {action['id']} (finding {action['finding_id']}, priority {action['priority']}): {_escape_text(action['name'])}",
+                f"  Owner: {_escape_text(action['owner'])}",
+                f"  Timing: {_escape_text(action['timing'])}",
+                f"  Dependency: {_escape_text(action['depends_on'])}",
+                f"  Verification: {_escape_text(action['verification'])}",
+            ])
+    else:
+        lines.append("- none")
+
+    return "\n".join(lines)
+
+
 def main(argv):
     if len(argv) != 2:
         print("usage: python3 workbench.py INVENTORY.json", file=sys.stderr)
@@ -205,7 +260,10 @@ def main(argv):
         # Do not echo potentially sensitive input or paths.
         print("HOLD: invalid or ineligible inventory; human review required", file=sys.stderr)
         return 2
-    print(json.dumps(outcome, indent=2, sort_keys=True, ensure_ascii=True))
+    if summary_mode:
+        print(_summary(outcome))
+    else:
+        print(json.dumps(outcome, indent=2, sort_keys=True, ensure_ascii=True))
     return 0
 
 
