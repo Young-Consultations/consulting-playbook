@@ -1,0 +1,115 @@
+{
+  "catalog_version": "0.1.0",
+  "catalog_baseline": "software-delivery-pilot-2026-10",
+  "decision_type": "release-decision",
+  "decision": "Whether a fictional feature is ready for review",
+  "decision_owner_role": "Decision owner",
+  "intended_action": "Review release readiness within 30 days",
+  "as_of": "2026-12-24",
+  "handling": {
+    "classification": "synthetic",
+    "purpose": "bounded-assessment",
+    "reviewer_role": "Exercise reviewer",
+    "review_decision": "approved",
+    "review_date": "2026-12-24",
+    "destination": "authorized-workspace",
+    "authorized_access": "Exercise participants only",
+    "retention_owner_role": "Exercise owner",
+    "disposal_due": "2027-01-24",
+    "redaction": "Synthetic labels only",
+    "attribution": "Synthetic episode",
+    "unresolved_restrictions": "none"
+  },
+  "evidence": [
+    {
+      "id": "E-001",
+      "source": "Fictional acceptance record",
+      "collection_date": "2026-12-24",
+      "owner_role": "Verification lead",
+      "handling": {
+        "classification": "synthetic",
+        "purpose": "bounded-assessment",
+        "reviewer_role": "Exercise reviewer",
+        "review_decision": "approved",
+        "review_date": "2026-12-24",
+        "destination": "authorized-workspace",
+        "authorized_access": "Exercise participants only",
+        "retention_owner_role": "Exercise owner",
+        "disposal_due": "2027-01-24",
+        "redaction": "Synthetic labels only",
+        "attribution": "Synthetic episode",
+        "unresolved_restrictions": "none"
+      },
+      "reliability": "high",
+      "validation": "reviewed",
+      "limitations": "No full release evidence",
+      "observations": [
+        {
+          "criterion": "acceptance_trace",
+          "state": "gap",
+          "locator": "Fictional section A"
+        }
+      ]
+    },
+    {
+      "id": "E-002",
+      "source": "Fictional handoff record",
+      "collection_date": "2026-12-24",
+      "owner_role": "Delivery lead",
+      "handling": {
+        "classification": "synthetic",
+        "purpose": "bounded-assessment",
+        "reviewer_role": "Exercise reviewer",
+        "review_decision": "approved",
+        "review_date": "2026-12-24",
+        "destination": "authorized-workspace",
+        "authorized_access": "Exercise participants only",
+        "retention_owner_role": "Exercise owner",
+        "disposal_due": "2027-01-24",
+        "redaction": "Synthetic labels only",
+        "attribution": "Synthetic episode",
+        "unresolved_restrictions": "none"
+      },
+      "reliability": "high",
+      "validation": "reviewed",
+      "limitations": "Single handoff",
+      "observations": [
+        {
+          "criterion": "handoff_owner",
+          "state": "present",
+          "locator": "Fictional section B"
+        }
+      ]
+    },
+    {
+      "id": "E-003",
+      "source": "Fictional result transcript",
+      "collection_date": "2026-12-24",
+      "owner_role": "Verification lead",
+      "handling": {
+        "classification": "synthetic",
+        "purpose": "bounded-assessment",
+        "reviewer_role": "Exercise reviewer",
+        "review_decision": "approved",
+        "review_date": "2026-12-24",
+        "destination": "authorized-workspace",
+        "authorized_access": "Exercise participants only",
+        "retention_owner_role": "Exercise owner",
+        "disposal_due": "2027-01-24",
+        "redaction": "Synthetic labels only",
+        "attribution": "Synthetic episode",
+        "unresolved_restrictions": "none"
+      },
+      "reliability": "low",
+      "validation": "unreviewed",
+      "limitations": "Uncorroborated summary",
+      "observations": [
+        {
+          "criterion": "result_diagnostic",
+          "state": "gap",
+          "locator": "Fictional section C"
+        }
+      ]
+    }
+  ]
+}
