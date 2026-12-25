@@ -11,10 +11,13 @@ Usage only within separately approved execution scope:
 ```sh
 cd consulting/workbench
 python3 -B -S -m unittest -v test_workbench
+python3 -B -S workbench.py --intake-template
 python3 -B -S workbench.py synthetic-inventory.json
 python3 -B -S workbench.py --summary synthetic-inventory.json
 python3 -B -S workbench.py --check synthetic-inventory.json
 ```
+Use `--intake-template` to print a blank draft inventory template to stdout only (no file writes). The draft intentionally sets pending/unreviewed handling placeholders and empty decision/evidence source fields, so it cannot pass default, summary or check unchanged. Human operators must fill sanitized, approved values and complete handling review before any readiness check.
+
 The prototype reads one bounded JSON file and prints an analyst-reviewable JSON report by default. The explicit `--summary INVENTORY.json` mode uses the same validated assessment, projecting draft status, as-of date, decision, supported findings with confidence and uncertainty, strengths, limitations, and the two-week actions with owners, timing, dependencies and verification. Evidence is referenced by artifact ID only; source paths, locators, inventory and handling metadata are not copied. Control characters in projected decision text are escaped. The summary is deterministic and remains a draft for human review, not a substitute for the separately retained full JSON report or a client or release acceptance. The operator still must sanitize decision text and all evidence; do not transfer customer data or treat output as release authority. The next useful test is an operator's review of an actual sanitized representative decision before client use. No adapter, workflow or catalog change is proposed.
 
 The optional `--check INVENTORY.json` mode uses the same bounded input and assessor as the other modes. It emits no assessment report or input metadata. Eligible input returns exit 0 and exactly `WORKBENCH_CHECK_READY_NOT_ACCEPTANCE` on stdout. Ineligible input returns exit 2, no stdout, and exactly one line on stderr: `WORKBENCH_CHECK_HOLD CODE`.
