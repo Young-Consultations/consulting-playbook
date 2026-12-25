@@ -13,8 +13,8 @@ repeatable economics.
 | Lifecycle status | Current experimental pilot assets |
 | Version | 0.1.0 |
 | Baseline identifier | `software-delivery-pilot-2026-10` |
-| Last review | 2026-10-14 |
-| Next review due | 2026-10-21 |
+| Last review | 2026-12-25 |
+| Next review due | 2027-01-01 |
 | Review rule | Review weekly while the experiment is active and before changing fee, scope, timing, evidence-handling controls, or client-facing terms. |
 
 Client-specific engagement records created from these assets must record the
