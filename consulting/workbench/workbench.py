@@ -50,6 +50,44 @@ EVIDENCE = {"id", "source", "collection_date", "owner_role", "handling", "reliab
 OBS = {"criterion", "state", "locator"}
 
 
+def intake_template():
+    evidence_handling = {
+        "classification": "unknown",
+        "purpose": "",
+        "reviewer_role": "",
+        "review_decision": "pending",
+        "review_date": "",
+        "destination": "",
+        "authorized_access": "",
+        "retention_owner_role": "",
+        "disposal_due": "",
+        "redaction": "",
+        "attribution": "",
+        "unresolved_restrictions": "pending",
+    }
+    return {
+        "catalog_version": VERSION,
+        "catalog_baseline": BASELINE,
+        "decision_type": "",
+        "decision": "",
+        "decision_owner_role": "",
+        "intended_action": "",
+        "as_of": "",
+        "handling": dict(evidence_handling),
+        "evidence": [{
+            "id": "E-001",
+            "source": "",
+            "collection_date": "",
+            "owner_role": "",
+            "handling": evidence_handling,
+            "reliability": "low",
+            "validation": "unreviewed",
+            "limitations": "",
+            "observations": [],
+        }],
+    }
+
+
 def exact(obj, keys):
     if not isinstance(obj, dict) or set(obj) != keys:
         raise ValueError("unexpected or missing fields")
@@ -278,6 +316,11 @@ def _cli_hold(mode, code):
 
 
 def main(argv):
+    if len(argv) == 2 and argv[1] == "--intake-template":
+        print(json.dumps(intake_template(), indent=2, sort_keys=True, ensure_ascii=True))
+        return 0
+    if len(argv) > 1 and argv[1] == "--intake-template":
+        return 2
     if len(argv) == 2 and argv[1] not in ("--summary", "--check"):
         mode, inventory_path = "json", argv[1]
     elif len(argv) == 3 and argv[1] in ("--summary", "--check"):

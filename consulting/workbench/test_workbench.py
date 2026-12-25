@@ -280,6 +280,93 @@ class WorkbenchTests(unittest.TestCase):
                     self.assertEqual(result.stdout, b"")
                     self.assertEqual(result.stderr, b"HOLD: invalid or ineligible inventory; human review required\n")
 
+    def test_cli_intake_template_stdout_and_shape(self):
+        result = subprocess.run(
+            [sys.executable, "-B", "-S", "workbench.py", "--intake-template"],
+            check=False,
+            capture_output=True,
+        )
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(result.stderr, b"")
+        self.assertLess(len(result.stdout), 65536)
+        self.assertTrue(result.stdout.endswith(b"\n"))
+        self.assertEqual(result.stdout.decode("ascii").encode("ascii"), result.stdout)
+
+        rendered = result.stdout.decode("ascii")
+        parsed = json.loads(rendered)
+        self.assertEqual(
+            rendered,
+            json.dumps(parsed, indent=2, sort_keys=True, ensure_ascii=True) + "\n",
+        )
+
+        self.assertEqual(parsed["catalog_version"], self.inventory["catalog_version"])
+        self.assertEqual(parsed["catalog_baseline"], self.inventory["catalog_baseline"])
+        for key in ("decision_type", "decision", "decision_owner_role", "intended_action", "as_of"):
+            self.assertEqual(parsed[key], "")
+
+        handling_keys = set(self.inventory["handling"])
+        self.assertEqual(set(parsed["handling"]), handling_keys)
+        self.assertEqual(set(parsed["evidence"][0]["handling"]), handling_keys)
+        self.assertEqual(parsed["handling"]["classification"], "unknown")
+        self.assertEqual(parsed["handling"]["review_decision"], "pending")
+        self.assertEqual(parsed["handling"]["unresolved_restrictions"], "pending")
+        for key in handling_keys - {"classification", "review_decision", "unresolved_restrictions"}:
+            self.assertEqual(parsed["handling"][key], "")
+
+        evidence = parsed["evidence"]
+        self.assertIsInstance(evidence, list)
+        self.assertEqual(len(evidence), 1)
+        row = evidence[0]
+        self.assertEqual(set(row), set(self.inventory["evidence"][0]))
+        self.assertEqual(row["id"], "E-001")
+        self.assertEqual(row["source"], "")
+        self.assertEqual(row["collection_date"], "")
+        self.assertEqual(row["owner_role"], "")
+        self.assertEqual(row["reliability"], "low")
+        self.assertEqual(row["validation"], "unreviewed")
+        self.assertEqual(row["limitations"], "")
+        self.assertEqual(row["observations"], [])
+
+    def test_cli_intake_template_is_deterministic_and_ineligible(self):
+        first = subprocess.run(
+            [sys.executable, "-B", "-S", "workbench.py", "--intake-template"],
+            check=False,
+            capture_output=True,
+        )
+        second = subprocess.run(
+            [sys.executable, "-B", "-S", "workbench.py", "--intake-template"],
+            check=False,
+            capture_output=True,
+        )
+        self.assertEqual(first.stdout, second.stdout)
+
+        with tempfile.TemporaryDirectory() as tempdir:
+            path = Path(tempdir) / "template.json"
+            path.write_bytes(first.stdout)
+            for args in ([path], ["--summary", path], ["--check", path]):
+                result = subprocess.run(
+                    [sys.executable, "-B", "-S", "workbench.py", *map(str, args)],
+                    check=False,
+                    capture_output=True,
+                )
+                self.assertEqual(result.returncode, 2)
+                self.assertEqual(result.stdout, b"")
+
+    def test_cli_intake_template_rejects_extra_arg_and_does_not_touch_file(self):
+        with tempfile.TemporaryDirectory() as tempdir:
+            path = Path(tempdir) / "keep.json"
+            original = b'{"unchanged":true}\n'
+            path.write_bytes(original)
+            result = subprocess.run(
+                [sys.executable, "-B", "-S", "workbench.py", "--intake-template", str(path)],
+                check=False,
+                capture_output=True,
+            )
+            self.assertEqual(result.returncode, 2)
+            self.assertEqual(result.stdout, b"")
+            self.assertEqual(result.stderr, b"")
+            self.assertEqual(path.read_bytes(), original)
+
 
 if __name__ == "__main__":
     unittest.main()
