@@ -31,7 +31,7 @@ by default.
 | Inputs | Agree no more than five suitable sanitized artifacts, permissions, and input receipt date. No system access. |
 | Schedule | Five-business-day turnaround after agreed inputs and confirmed scope; record start/delivery dates and agree reset for missing inputs. |
 | Meetings | 45-minute kickoff and 30-minute readout as specified by consulting issue #86, included in delivery effort. |
-| Deliverables | Concise delivery map, no more than three evidence-backed findings, prioritized two-week actions with owners and verification steps. |
+| Deliverables | Concise delivery map, no more than three evidence-backed findings, prioritized two-week actions with owners and verification steps, plus the agreed completed `Software_Delivery_Toolkit.xlsx` v1.0 companion workbook and its reusable blank/example worksheets for the same outputs, transferred only after existing authorized handling/transfer review. |
 | Fee hypothesis | $750 fixed fee. |
 | Payment hypothesis | $375 booking / $375 delivery; record invoice/payment dates when agreed. |
 | Revision | One clarification revision within scope; record request deadline and return date. New evidence/investigation excluded. |
