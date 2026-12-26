@@ -58,9 +58,16 @@ Do not require raw repository access or sensitive artifacts to qualify.
 [Qualification](../02-client-intake/client-qualification-checklist.md)
 → [pilot assessment](../04-assessment-checklist/pilot-assessment-checklist.md)
 → [pilot report](../07-report-template/pilot-assessment-report.md)
+→ companion workbook (`Software_Delivery_Toolkit.xlsx` v1.0) packaging the same decision,
+evidence, and action outputs in completed and reusable blank/example worksheet
+format
 → readout and one clarification revision.
 Use the [pilot proposal/SOW](../09-proposals-and-sow/pilot-proposal-sow.md)
 and [commercial-validation scoreboard](commercial-validation-scoreboard.md).
+
+The workbook is an already-advertised companion delivery format for existing
+outputs, not an extra assessment, additional findings, release confirmation, or
+a change to the $750 experiment structure.
 
 The [broader overview](service-overview-template.md) and
 [scope template](service-scope-template.md) remain reusable for separately
